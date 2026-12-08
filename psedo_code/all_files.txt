@@ -1,0 +1,556 @@
+Assignment 1 – Line Encoding
+A. Unipolar NRZ
+START
+Input binary data
+FOR each bit
+    IF bit == 1
+        Draw HIGH signal
+    ELSE
+        Draw ZERO signal
+END FOR
+STOP
+
+B. Polar NRZ (NRZ-L)
+START
+Input binary data
+FOR each bit
+    IF bit == 1
+        Draw HIGH signal
+    ELSE
+        Draw LOW signal
+END FOR
+STOP
+
+C. NRZ Inverted (NRZ-I)
+START
+Input binary data
+level = LOW
+FOR each bit
+    IF bit == 1
+        Invert level
+    Draw current level
+END FOR
+STOP
+
+D. Bipolar Encoding (AMI)
+START
+Input binary data
+level = HIGH
+FOR each bit
+    IF bit == 0
+        Draw ZERO signal
+    ELSE
+        Draw level
+        Invert level
+END FOR
+STOP
+
+E. Manchester Encoding
+START
+Input binary data
+FOR each bit
+    IF bit == 1
+        Draw LOW to HIGH
+    ELSE
+        Draw HIGH to LOW
+END FOR
+STOP
+
+F. Differential Manchester Encoding
+START
+Input binary data
+level = HIGH
+FOR each bit
+    IF bit == 0
+        Invert level
+    Draw level for first half
+    Invert level
+    Draw level for second half
+END FOR
+STOP
+
+Assignment 2 – Network Setup and Networking Commands
+A. Wired and wireless network
+START
+Connect computers using Switch or Access Point
+Assign unique IP addresses
+Assign same subnet mask
+Configure wireless connection if required
+Ping destination computer
+Verify connectivity
+Execute networking commands
+STOP
+
+B. Switch and Router Configuration
+START
+Add PCs, switches and routers
+Connect devices using cables
+Assign IP addresses to PCs
+Configure router interfaces
+Enable router interfaces
+Assign switch ports to VLANs if required
+Configure default gateway
+Test connectivity using ping
+STOP
+
+Assignment 3 – Hamming Code
+Purpose: Detect and correct single-bit errors.
+Sender
+START
+Input ASCII character
+Convert character into binary
+Calculate required parity bits
+Place parity bits at positions 1, 2, 4, 8
+Place data bits at remaining positions
+Calculate even parity bits
+Generate Hamming code
+Send Hamming code
+STOP
+
+Receiver
+START
+Receive Hamming code
+Recalculate parity bits
+Calculate error position using syndrome
+
+IF error position == 0
+    Print "No Error"
+ELSE
+    Invert bit at error position
+    Print corrected Hamming code
+
+Extract original data bits
+STOP
+
+Assignment 4 – CRC (Cyclic Redundancy Check)
+Sender
+START
+Input data and divisor
+r = length(divisor) - 1
+Append r zeros to data
+Perform XOR division using divisor
+Obtain remainder
+Append remainder to original data
+Send codeword
+STOP
+
+
+Receiver
+START
+Receive codeword
+Perform XOR division using divisor
+Obtain remainder
+
+IF remainder == 0
+    Accept data
+ELSE
+    Detect error
+    Request retransmission
+STOP
+
+Assignment 5 – One Bit ARQ (Stop and Wait ARQ)
+START
+Input number of frames
+sequence = 0
+
+FOR each frame
+    REPEAT
+        Send frame with sequence number
+        Start timer
+        Wait for ACK
+
+        IF timeout occurs
+            Retransmit frame
+    UNTIL correct ACK is received
+
+    sequence = 1 - sequence
+END FOR
+STOP
+
+
+Receiver logic:
+Receive frame
+IF frame is correct and expected
+    Accept frame
+    Send ACK
+    Change expected sequence number
+ELSE IF frame is duplicate
+    Resend previous ACK
+ELSE
+    Discard frame
+
+    Assignment 6 – Go Back N ARQ
+START
+Input total frames and window size
+base = 0
+
+WHILE base < total frames
+    Send frames within sender window
+    Wait for cumulative ACK
+
+    IF ACK received
+        Slide window after acknowledged frame
+    ELSE IF timeout occurs
+        Retransmit all outstanding frames
+        Starting from base
+END WHILE
+STOP
+
+
+Receiver logic:
+Receive frame
+IF frame is correct and in order
+    Accept frame
+    Send cumulative ACK
+ELSE
+    Discard frame
+    Repeat last cumulative ACK
+
+    Assignment 7 – Selective Repeat ARQ
+START
+Input total frames and window size
+Initialize all frames as unacknowledged
+
+WHILE all frames are not acknowledged
+    Send frames within current window
+    Receive individual ACKs
+    Mark acknowledged frames
+
+    IF timeout occurs for any frame
+        Retransmit only that frame
+
+    Slide window past consecutive ACKed frames
+END WHILE
+STOP
+
+
+Receiver logic:
+Receive frame
+IF frame is correct and within window
+    Store frame in buffer
+    Send individual ACK
+    Deliver consecutive frames in order
+ELSE IF frame is already received
+    Resend ACK
+
+    Assignment 8 – OSPF (Dijkstra's Algorithm)
+Aim: Find the shortest path from the source router to all other routers using link cost.
+START
+Input graph and source router
+
+Set distance of all routers = INFINITY
+Set distance[source] = 0
+Mark all routers as unvisited
+
+REPEAT until all reachable routers are visited
+    Select unvisited router u with minimum distance
+    Mark u as visited
+
+    FOR each unvisited neighbour v of u
+        IF distance[u] + cost(u,v) < distance[v]
+            distance[v] = distance[u] + cost(u,v)
+            parent[v] = u
+    END FOR
+END REPEAT
+
+Display shortest paths and routing table
+STOP
+
+Assignment 9 – RIP (Bellman-Ford Algorithm)
+Aim: Find the shortest path using minimum hop count.
+START
+Input graph and source router
+
+Set distance of all routers = INFINITY
+Set distance[source] = 0
+
+FOR i = 1 to V-1
+    FOR each link (u,v)
+        IF distance[u] + 1 < distance[v]
+            distance[v] = distance[u] + 1
+            parent[v] = u
+    END FOR
+END FOR
+
+Display shortest paths and routing table
+STOP
+
+Assignment 10 – TCP Socket Programming
+A. Say Hello to Each Other
+Server
+START
+Create TCP socket
+Bind socket to IP and port
+Listen for connections
+Accept client connection
+Receive message from client
+Display message
+Send "Hello Client"
+Close sockets
+STOP
+
+
+Client
+START
+Create TCP socket
+Connect to server
+Send "Hello Server"
+Receive server message
+Display message
+Close socket
+STOP
+
+
+B. TCP File Transfer
+Server (Receiver)
+START
+Create TCP socket
+Bind socket
+Listen
+Accept client connection
+Open output file
+
+WHILE data is received
+    Write data into file
+END WHILE
+
+Close file and sockets
+STOP
+
+
+Client (Sender)
+START
+Create TCP socket
+Connect to server
+Open input file
+
+WHILE file data is available
+    Read file into buffer
+    Send buffer completely
+END WHILE
+
+Close file and socket
+STOP
+
+Assignment 11 – TCP Calculator
+A. Arithmetic Calculator
+Server
+START
+Create TCP socket
+Bind, Listen and Accept
+Receive two numbers and operator
+
+SWITCH operator
+    '+' : result = a + b
+    '-' : result = a - b
+    '*' : result = a * b
+    '/' : result = a / b if b != 0
+    DEFAULT : Invalid operator
+
+Send result or error to client
+Close sockets
+STOP
+
+
+Client
+START
+Create TCP socket
+Connect to server
+Input two numbers and operator
+Send numbers and operator
+Receive result
+Display result
+Close socket
+STOP
+
+
+B. Trigonometric Calculator
+Server
+START
+Create TCP socket
+Bind, Listen and Accept
+Receive angle and operation
+Convert degree into radian
+
+SWITCH operation
+    sin : result = sin(angle)
+    cos : result = cos(angle)
+    tan : result = tan(angle)
+          if defined
+
+Send result or error to client
+Close sockets
+STOP
+
+
+Client
+START
+Create TCP socket
+Connect to server
+Input angle and operation
+Send angle and operation
+Receive result
+Display result
+Close socket
+STOP
+
+Assignment 12 – TCP Audio and Video File Transfer
+The pseudocode is the same for both audio and video. The only difference is the file being transferred.
+Server (Receiver)
+START
+Create TCP socket
+Bind, Listen and Accept
+Open output file in binary mode
+
+WHILE data is received
+    Receive data into buffer
+    Write buffer into file
+END WHILE
+
+Close file and sockets
+STOP
+
+
+Client (Sender)
+START
+Create TCP socket
+Connect to server
+Open audio/video file in binary mode
+
+WHILE file data is available
+    Read file into buffer
+    Send buffer completely
+END WHILE
+
+Close file and socket
+STOP
+
+Assignment 13 – UDP File Transfer
+Applicable to text, script, audio and video files.
+Sender
+START
+Create UDP socket
+Open file in binary mode
+Send file information
+
+WHILE file data is available
+    Read file into buffer
+    Send buffer using sendto()
+END WHILE
+
+Send END control packet
+Close file and socket
+STOP
+
+
+Receiver
+START
+Create UDP socket
+Bind socket to port
+Receive file information
+Open output file in binary mode
+
+REPEAT
+    Receive packet using recvfrom()
+    IF packet is END control packet
+        BREAK
+    Write received data into file
+END REPEAT
+
+Close file and socket
+STOP
+
+Assignment 17 – Program to Analyze Packet Formats
+START
+Open Wireshark capture file
+
+FOR each captured packet
+    Read Ethernet header
+    Display source and destination MAC
+
+    IF EtherType indicates IPv4
+        Read IP header
+        Display source and destination IP
+
+        IF protocol == 6
+            Read TCP header
+            Display ports, sequence and ACK
+        ELSE IF protocol == 17
+            Read UDP header
+            Display ports and length
+END FOR
+
+Close capture file
+STOP
+
+Assignment 18 – TCP Multithreaded Chat
+Server
+START
+Create TCP socket
+Bind socket
+Listen
+Accept client connection
+
+Create Send Thread
+Create Receive Thread
+
+Send Thread:
+    WHILE chat is active
+        Input message
+        Send message
+
+Receive Thread:
+    WHILE chat is active
+        Receive message
+        Display message
+
+On exit, stop both threads
+Close sockets
+STOP
+
+
+Client
+START
+Create TCP socket
+Connect to server
+
+Create Send Thread
+Create Receive Thread
+
+Send Thread:
+    WHILE chat is active
+        Input message
+        Send message
+
+Receive Thread:
+    WHILE chat is active
+        Receive message
+        Display message
+
+On exit, stop both threads
+Close socket
+STOP
+
+Assignment 19 – UDP Multithreaded Chat
+Both peers follow almost the same pseudocode.
+START
+Create UDP socket
+Bind socket to local port
+Set destination IP and port
+
+Create Send Thread
+Create Receive Thread
+
+Send Thread:
+    WHILE chat is active
+        Input message
+        Send message using sendto()
+
+Receive Thread:
+    WHILE chat is active
+        Receive message using recvfrom()
+        Display message
+
+On exit, stop both threads
+Close socket
+STOP
