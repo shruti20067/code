@@ -1,0 +1,3776 @@
+p 1)	Write a program in C++/JAVA to implement –
+a.	 Unipolar NRZ, Polar 
+b.	NRZ, NRZ Inverted, Bipolar Encoding
+c.	 Manchester Encoding and Differential Manchester Encoding. 
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+// Function to draw pulse diagram
+void draw(vector<int> signal) {
+    cout << "\nPulse Diagram:\n";
+
+    for (int level = 1; level >= -1; level--) {
+        cout << (level == 1 ? "+V " :
+                 level == 0 ? " 0 " : "-V ");
+
+        for (int i = 0; i < signal.size(); i++) {
+            if (i > 0 && signal[i] != signal[i-1] &&
+                (level - signal[i]) *
+                (level - signal[i-1]) <= 0)
+                cout << "|";
+            else
+                cout << " ";
+
+            if (signal[i] == level)
+                cout << "___";
+            else
+                cout << "   ";
+        }
+        cout << endl;
+    }
+}
+
+// 1. Unipolar NRZ
+void unipolar(string data) {
+    vector<int> signal;
+
+    cout << "\nUnipolar NRZ: ";
+    for (char bit : data) {
+        if (bit == '1') {
+            cout << "+V ";
+            signal.push_back(1);
+        }
+        else {
+            cout << "0 ";
+            signal.push_back(0);
+        }
+    }
+    draw(signal);
+}
+
+// 2. Polar NRZ
+void polar(string data) {
+    vector<int> signal;
+
+    cout << "\nPolar NRZ: ";
+    for (char bit : data) {
+        if (bit == '1') {
+            cout << "+V ";
+            signal.push_back(1);
+        }
+        else {
+            cout << "-V ";
+            signal.push_back(-1);
+        }
+    }
+    draw(signal);
+}
+
+// 3. NRZ Inverted
+void nrzi(string data) {
+    vector<int> signal;
+    int level = -1;
+
+    cout << "\nNRZ Inverted: ";
+
+    for (char bit : data) {
+        if (bit == '1')
+            level = -level;
+
+        cout << (level == 1 ? "+V " : "-V ");
+        signal.push_back(level);
+    }
+    draw(signal);
+}
+
+// 4. Bipolar AMI
+void bipolar(string data) {
+    vector<int> signal;
+    int level = 1;
+
+    cout << "\nBipolar AMI: ";
+
+    for (char bit : data) {
+        if (bit == '0') {
+            cout << "0 ";
+            signal.push_back(0);
+        }
+        else {
+            cout << (level == 1 ? "+V " : "-V ");
+            signal.push_back(level);
+            level = -level;
+        }
+    }
+    draw(signal);
+}
+
+// 5. Manchester
+void manchester(string data) {
+    vector<int> signal;
+
+    cout << "\nManchester: ";
+
+    for (char bit : data) {
+        if (bit == '0') {
+            cout << "[H L] ";
+            signal.push_back(1);
+            signal.push_back(-1);
+        }
+        else {
+            cout << "[L H] ";
+            signal.push_back(-1);
+            signal.push_back(1);
+        }
+    }
+    draw(signal);
+}
+
+// 6. Differential Manchester
+void differentialManchester(string data) {
+    vector<int> signal;
+    int level = -1;
+
+    cout << "\nDifferential Manchester: ";
+
+    for (char bit : data) {
+
+        if (bit == '0')
+            level = -level;
+
+        cout << (level == 1 ? "[H " : "[L ");
+        signal.push_back(level);
+
+        level = -level;
+
+        cout << (level == 1 ? "H] " : "L] ");
+        signal.push_back(level);
+    }
+    draw(signal);
+}
+
+int main() {
+    string data;
+
+    cout << "Enter binary data: ";
+    cin >> data;
+
+    for (char bit : data) {
+        if (bit != '0' && bit != '1') {
+            cout << "Invalid binary data!";
+            return 1;
+        }
+    }
+
+    unipolar(data);
+    polar(data);
+    nrzi(data);
+    bipolar(data);
+    manchester(data);
+    differentialManchester(data);
+
+    return 0;
+}
+**************************************************************************
+p 2)	Setting up small computer networks and Hands on networking commands:
+a)	Set up a small wired and wireless network of 2 to 4 computers using Hub/Switch/Access point. It includes installation of LAN Cards, Preparation of Cables/ Installation and Configuration of Access Point, Assigning unique IP addresses and use of ping utility. Hands on for network commands - ping, pathping, ipconfig/ifconfig, arp, netstat, nbtstat, nslookup, route, traceroute/tracert, nmap.
+b)	Switch and Router Configuration using Cisco Packet Tracer and Switch Port Assignment.
+5-minute final revision
+Important: This experiment is configuration-based. C++ programming is not required. I’ve shortened the theory but kept the practical instructions, commands, configurations, and expected outputs so you can actually perform the assignment.
+1. Aim of the experiment
+Part A: Set up a small wired/wireless network of 2–4 computers using a Hub, Switch, or Access Point. Assign unique IP addresses and perform networking commands.
+
+Part B: Configure a Switch and Router using Cisco Packet Tracer and perform switch port assignment.
+2. Basic concepts to remember
+A computer network is a collection of interconnected devices that communicate and share resources.
+Device	Function	OSI layer
+Hub	Sends data to all connected ports	Layer 1
+Switch	Forwards frames using MAC addresses	Layer 2
+Router	Connects different networks using IP addresses	Layer 3
+Access Point	Connects wireless devices using Wi-Fi	—
+NIC	Allows a computer to connect to a network	—
+
+Important addresses:
+- IP address: Logical identity, e.g. 192.168.1.1
+- MAC address: Hardware address, usually 48 bits
+- Subnet mask: Separates network and host portions
+- Default gateway: Forwards traffic to other networks
+- IPv4: 32 bits
+- IPv6: 128 bits
+For 192.168.1.0/24:
+- Network address: 192.168.1.0
+- Broadcast address: 192.168.1.255
+- Usable hosts: 254
+- Subnet mask: 255.255.255.0
+
+3. Practical A – Connect four computers using a switch
+Important: Perform these steps in order
+Step 1: Open Cisco Packet Tracer
+Add these devices:
+- Four PCs
+- One Cisco 2960 switch
+- Four copper straight-through cables
+
+
+
+
+
+
+
+
+greencloud33.tistory.com
+
+
+Step 2: Connect the devices
+Use copper straight-through cables.
+Computer port	Switch port
+PC0 FastEthernet0	FastEthernet0/1
+PC1 FastEthernet0	FastEthernet0/2
+PC2 FastEthernet0	FastEthernet0/3
+PC3 FastEthernet0	FastEthernet0/4
+
+Step 3: Assign IP addresses
+For each PC:
+1. Click the PC.
+2. Select Desktop.
+3. Open IP Configuration.
+4. Enter the IP address and subnet mask.
+PC	IP address	Subnet mask
+PC0	192.168.1.1	255.255.255.0
+PC1	192.168.1.2	255.255.255.0
+PC2	192.168.1.3	255.255.255.0
+PC3	192.168.1.4	255.255.255.0
+
+Default gateway is not required because all four computers are in the same network.
+Step 4: Test connectivity using ping
+1. Click PC0.
+2. Select Desktop.
+3. Open Command Prompt.
+4. Enter:
+ping 192.168.1.2
+
+
+Expected output:
+Reply from 192.168.1.2: bytes=32 time<1ms TTL=128
+Reply from 192.168.1.2: bytes=32 time<1ms TTL=128
+Reply from 192.168.1.2: bytes=32 time<1ms TTL=128
+Reply from 192.168.1.2: bytes=32 time<1ms TTL=128
+
+Packets: Sent = 4, Received = 4, Lost = 0
+
+
+Result: PC0 and PC1 are communicating successfully. The first ping may occasionally fail while ARP resolution takes place.
+
+4. Important networking commands
+Remember the command + purpose + example.
+Command	Purpose	Example
+ping	Checks connectivity	ping 192.168.1.2
+ipconfig	Displays IP configuration (Windows)	ipconfig /all
+ifconfig	Displays Linux interface configuration	ifconfig
+ip addr	Displays IP addresses (Linux)	ip addr
+arp -a	Displays IP-to-MAC mappings	arp -a
+netstat -an	Displays connections and ports	netstat -an
+nslookup	DNS lookup	nslookup google.com
+tracert	Shows intermediate routers (Windows)	tracert google.com
+traceroute	Shows intermediate routers (Linux)	traceroute google.com
+pathping	Checks route and packet loss	pathping google.com
+route print	Displays routing table (Windows)	route print
+ip route	Displays routing table (Linux)	ip route
+nbtstat -n	Displays local NetBIOS names	nbtstat -n
+nmap	Discovers hosts and open ports	nmap 192.168.1.2
+
+Most important command explanations
+1. ping
+- Checks whether another device is reachable.
+- Uses ICMP.
+- Echo Request goes to the receiver; Echo Reply comes back.
+2. ipconfig
+
+Displays IP address, subnet mask, and gateway.
+ipconfig
+ipconfig /all
+
+
+3. ARP – Address Resolution Protocol
+
+Converts an IPv4 address into a MAC address on the local network.
+arp -a
+
+
+- ARP Request: Broadcast
+- ARP Reply: Normally unicast
+4. netstat – Network Statistics
+
+Displays network connections and listening ports.
+netstat -an
+
+
+- -a: All connections and listening ports
+- -n: Numerical addresses
+- -o: Process ID on Windows
+- -r: Routing table
+5. nslookup
+
+Queries DNS to obtain information about domain names and IP addresses.
+nslookup google.com
+
+
+6. tracert
+
+Shows the intermediate routers through which packets travel. It uses increasing TTL values.
+tracert google.com
+
+
+7. nmap
+
+Finds hosts, open ports, and available services.
+nmap 192.168.1.2
+
+
+Only scan networks you are authorized to test.
+
+5. Practical B – Switch configuration
+Steps
+1. Open Cisco Packet Tracer.
+2. Click the switch.
+3. Open the CLI tab.
+4. Enter the following commands one by one.
+Complete switch configuration:
+Switch> enable
+Switch# configure terminal
+Switch(config)# hostname S1
+S1(config)# interface fastEthernet 0/1
+S1(config-if)# switchport mode access
+S1(config-if)# no shutdown
+S1(config-if)# exit
+S1(config)# end
+S1# copy running-config startup-config
+
+
+Meaning of commands
+Command	Purpose
+enable	Enters privileged mode
+configure terminal	Enters configuration mode
+hostname S1	Changes switch name
+interface fa0/1	Selects switch port
+switchport mode access	Configures access port
+no shutdown	Enables interface
+exit	Returns to previous mode
+end	Returns to privileged mode
+copy running-config startup-config	Saves configuration
+
+Cisco CLI modes
+Mode	Prompt
+User EXEC	Switch>
+Privileged EXEC	Switch#
+Global configuration	Switch(config)#
+Interface configuration	Switch(config-if)#
+
+
+6. Practical C – Router configuration
+Aim: Connect two different networks using a router.
+Step 1: Configure router interfaces
+Open Router → CLI and enter:
+Router> enable
+Router# configure terminal
+
+Router(config)# interface gigabitEthernet 0/0
+Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+Router(config)# interface gigabitEthernet 0/1
+Router(config-if)# ip address 192.168.2.1 255.255.255.0
+Router(config-if)# no shutdown
+Router(config-if)# exit
+
+Router(config)# end
+Router# show ip interface brief
+Router# copy running-config startup-config
+
+
+Step 2: Assign IP addresses to PCs
+Parameter	PC1	PC2
+IP address	192.168.1.2	192.168.2.2
+Subnet mask	255.255.255.0	255.255.255.0
+Default gateway	192.168.1.1	192.168.2.1
+
+Step 3: Test connectivity
+From PC1 → Desktop → Command Prompt:
+ping 192.168.2.2
+
+
+Result: The router forwards packets between the two different networks. No additional routing protocol is required because both networks are directly connected to the router.
+Important verification commands
+show ip interface brief
+show ip route
+show running-config
+show mac address-table
+show interfaces status
+
+
+
+7. Practical D – VLAN and switch port assignment
+VLAN: Virtual Local Area Network. It logically divides a physical switch into separate broadcast domains.
+Complete commands
+enable
+configure terminal
+
+vlan 10
+name STUDENTS
+exit
+
+vlan 20
+name FACULTY
+exit
+
+interface range fa0/1 - 2
+switchport mode access
+switchport access vlan 10
+exit
+
+interface range fa0/3 - 4
+switchport mode access
+switchport access vlan 20
+exit
+
+end
+show vlan brief
+
+
+Explanation
+- VLAN 10 = STUDENTS
+- VLAN 20 = FACULTY
+- Fa0/1 and Fa0/2 = VLAN 10
+- Fa0/3 and Fa0/4 = VLAN 20
+- show vlan brief = Displays VLAN assignments
+Important: Devices in different VLANs require Layer 3 routing to communicate.
+
+8. Wireshark demonstration
+Wireshark is a network packet analyzer used to capture and inspect network traffic.
+Steps to perform
+1. Open Wireshark.
+2. Select the active Ethernet or Wi-Fi interface.
+3. Start packet capture.
+4. Execute ping to another computer.
+5. Enter icmp in the display filter.
+6. Observe Echo Request and Echo Reply packets.
+7. Apply arp filter to observe ARP packets if address resolution occurred during capture.
+Important filters
+Filter	Displays
+icmp	ICMP packets
+arp	ARP packets
+tcp	TCP packets
+udp	UDP packets
+dns	DNS packets
+http	HTTP packets
+ip.addr == 192.168.1.2	Traffic involving this IP
+tcp.port == 80	TCP traffic involving port 80
+************************************************************************************************************
+**********************************************************************************************************
+3)	Write a program for error detection and correction for 7/8 bits ASCII codes using Hamming Codes or CRC. Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode
+
+#include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+int main() {
+    string data;
+    cout << "Enter binary data: ";
+    cin >> data;
+
+    int m = data.length();
+    int r = 0;
+
+    // Calculate number of parity bits
+    while ((1 << r) < m + r + 1)
+        r++;
+
+    int n = m + r;
+    vector<int> h(n + 1, 0);
+
+    // Insert data bits
+    int j = 0;
+
+    for (int i = 1; i <= n; i++) {
+        if ((i & (i - 1)) != 0)
+            h[i] = data[j++] - '0';
+    }
+
+    // Calculate parity bits
+    for (int p = 1; p <= n; p *= 2) {
+        for (int i = 1; i <= n; i++) {
+            if (i & p)
+                h[p] = h[p] ^ h[i];
+        }
+    }
+
+    // Display Hamming Code
+    cout << "Hamming Code: ";
+
+    for (int i = 1; i <= n; i++)
+        cout << h[i];
+
+    // Receiver side
+    cout << "\nEnter received code: ";
+
+    for (int i = 1; i <= n; i++) {
+        char bit;
+        cin >> bit;
+        h[i] = bit - '0';
+    }
+
+    // Detect error position
+    int error = 0;
+
+    for (int p = 1; p <= n; p *= 2) {
+        int parity = 0;
+
+        for (int i = 1; i <= n; i++) {
+            if (i & p)
+                parity = parity ^ h[i];
+        }
+
+        if (parity == 1)
+            error += p;
+    }
+
+    // Correct single-bit error
+    if (error == 0) {
+        cout << "No error detected";
+    }
+    else if (error <= n) {
+        cout << "Error at position: " << error;
+        h[error] = 1 - h[error];
+
+        cout << "\nCorrected Code: ";
+
+        for (int i = 1; i <= n; i++)
+            cout << h[i];
+    }
+    else {
+        cout << "Cannot correct error";
+    }
+
+    return 0;
+}
+***************************************************************************************************
+**************************************************************************************************
+4)	Write a program for error detection and correction using  CRC. Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Function to perform CRC division
+string divide(string data, string divisor)
+{
+    int n = data.length();
+    int k = divisor.length();
+
+    for (int i = 0; i <= n - k; i++)
+    {
+        if (data[i] == '1')
+        {
+            for (int j = 0; j < k; j++)
+            {
+                if (data[i+j] == divisor[j])
+                    data[i+j] = '0';
+                else
+                    data[i+j] = '1';
+            }
+        }
+    }
+
+    return data.substr(n - k + 1);
+}
+
+int main()
+{
+    string data, divisor, received;
+
+    cout << "Enter binary data: ";
+    cin >> data;
+
+    cout << "Enter divisor: ";
+    cin >> divisor;
+
+    // Append zeros
+    string appended = data +
+                      string(divisor.length()-1, '0');
+
+    cout << "Appended data: " << appended << endl;
+
+    // Calculate CRC
+    string crc = divide(appended, divisor);
+
+    cout << "CRC remainder: " << crc << endl;
+
+    // Generate codeword
+    string codeword = data + crc;
+
+    cout << "Transmitted code: " << codeword << endl;
+
+    // Receiver side
+    cout << "Enter received code: ";
+    cin >> received;
+
+    string remainder = divide(received, divisor);
+
+    cout << "Receiver remainder: " << remainder << endl;
+
+    if (remainder.find('1') == string::npos)
+        cout << "No error detected";
+    else
+        cout << "Error detected";
+
+    return 0;
+}
+*************************************************************************************
+************************************************************************************
+5)	Write a program to simulate One Bit ARQ of Sliding Window Protocol in peer to peer mode and demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode. 
+senderrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+//g++ sender.cpp -o sender.exe -lws2_32
+//g++ receiver.cpp -o receiver.exe -lws2_32 to run files 
+#include <iostream>
+#include <string>
+#include <winsock2.h>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in receiver = {};
+    receiver.sin_family = AF_INET;
+    receiver.sin_port = htons(8080);
+    receiver.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    // Set timeout to 2 seconds
+    DWORD timeout = 2000;
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO,
+               (char*)&timeout, sizeof(timeout));
+
+    int n, seq = 0;
+
+    cout << "Enter number of frames: ";
+    cin >> n;
+
+    for (int i = 1; i <= n; i++)
+    {
+        string frame = to_string(seq) + ":Frame " + to_string(i);
+
+        while (true)
+        {
+            sendto(s, frame.c_str(), frame.length(), 0,
+                   (sockaddr*)&receiver, sizeof(receiver));
+
+            cout << "Sent: " << frame << endl;
+
+            char buffer[100];
+
+            int len = recvfrom(s, buffer, 99, 0, NULL, NULL);
+
+            if (len > 0)
+            {
+                buffer[len] = '\0';
+
+                if (string(buffer) == "ACK" + to_string(seq))
+                {
+                    cout << "Received: " << buffer << endl;
+
+                    seq = 1 - seq;
+                    break;
+                }
+            }
+            else
+            {
+                cout << "Timeout! Retransmitting...\n";
+            }
+        }
+    }
+
+    cout << "All frames sent successfully.\n";
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+receiverrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+#include <iostream>
+#include <string>
+#include <winsock2.h>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in receiver = {}, sender = {};
+
+    receiver.sin_family = AF_INET;
+    receiver.sin_port = htons(8080);
+    receiver.sin_addr.s_addr = INADDR_ANY;
+
+    bind(s, (sockaddr*)&receiver, sizeof(receiver));
+
+    int expected = 0;
+    bool dropAck = true;
+
+    cout << "Waiting for frames...\n";
+
+    while (true)
+    {
+        char buffer[100];
+        int size = sizeof(sender);
+
+        int len = recvfrom(s, buffer, 99, 0,
+                          (sockaddr*)&sender, &size);
+
+        if (len <= 0)
+            continue;
+
+        buffer[len] = '\0';
+
+        int seq = buffer[0] - '0';
+
+        if (seq == expected)
+        {
+            cout << "Received: " << buffer << endl;
+            expected = 1 - expected;
+        }
+        else
+        {
+            cout << "Duplicate frame discarded\n";
+        }
+
+        // Intentionally drop first ACK
+        if (dropAck)
+        {
+            cout << "ACK lost intentionally\n";
+            dropAck = false;
+            continue;
+        }
+
+        string ack = "ACK" + to_string(seq);
+
+        sendto(s, ack.c_str(), ack.length(), 0,
+               (sockaddr*)&sender, size);
+
+        cout << "Sent: " << ack << endl;
+    }
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+********************************************************************************
+********************************************************************************
+6)	Write a program to simulate Go back N of Sliding Window Protocol in peer to peer mode and demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode. 
+senderrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+#include <iostream>
+#include <winsock2.h>
+#include <algorithm>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in receiver = {};
+    receiver.sin_family = AF_INET;
+    receiver.sin_port = htons(8080);
+    receiver.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    DWORD timeout = 2000;
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO,
+               (char*)&timeout, sizeof(timeout));
+
+    int n, w, ack;
+    int base = 1;
+
+    cout << "Enter number of frames: ";
+    cin >> n;
+
+    cout << "Enter window size: ";
+    cin >> w;
+
+    if (w <= 0) return 0;
+
+    while (base <= n)
+    {
+        int end = min(base + w - 1, n);
+
+        // Send all frames in the window
+        for (int i = base; i <= end; i++)
+        {
+            sendto(s, (char*)&i, sizeof(i), 0,
+                   (sockaddr*)&receiver, sizeof(receiver));
+
+            cout << "Sent Frame " << i << endl;
+        }
+
+        // Receive cumulative acknowledgements
+        while (base <= end)
+        {
+            int len = recvfrom(s, (char*)&ack,
+                               sizeof(ack), 0, NULL, NULL);
+
+            if (len <= 0)
+            {
+                cout << "Timeout! Go back to Frame "
+                     << base << endl;
+                break;
+            }
+
+            if (ack >= base && ack <= end)
+            {
+                cout << "Received ACK " << ack << endl;
+                base = ack + 1;
+            }
+        }
+    }
+
+    cout << "All frames transmitted successfully\n";
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+receiverrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+#include <iostream>
+#include <winsock2.h>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in receiver = {}, sender = {};
+
+    receiver.sin_family = AF_INET;
+    receiver.sin_port = htons(8080);
+    receiver.sin_addr.s_addr = INADDR_ANY;
+
+    bind(s, (sockaddr*)&receiver, sizeof(receiver));
+
+    int frame, ack;
+    int expected = 1;
+    bool lost = false;
+    int size = sizeof(sender);
+
+    cout << "Waiting for frames...\n";
+
+    while (true)
+    {
+        int len = recvfrom(s, (char*)&frame,
+                           sizeof(frame), 0,
+                           (sockaddr*)&sender, &size);
+
+        if (len != sizeof(frame))
+            continue;
+
+        // Intentionally drop Frame 2 once
+        if (frame == 2 && !lost)
+        {
+            cout << "Frame 2 lost intentionally\n";
+            lost = true;
+            continue;
+        }
+
+        if (frame == expected)
+        {
+            cout << "Received Frame " << frame << endl;
+            expected++;
+        }
+        else
+        {
+            cout << "Discarded Frame " << frame << endl;
+        }
+
+        // Cumulative acknowledgement
+        ack = expected - 1;
+
+        sendto(s, (char*)&ack, sizeof(ack), 0,
+               (sockaddr*)&sender, size);
+
+        cout << "Sent ACK " << ack << endl;
+    }
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+********************************************************************************************************
+******************************************************************************************************
+7)	Write a program to simulate Selective Repeat Modes of Sliding Window Protocol in peer to peer mode and demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode. 
+senderrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+#include <iostream>
+#include <winsock2.h>
+#include <algorithm>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in receiver = {};
+    receiver.sin_family = AF_INET;
+    receiver.sin_port = htons(8080);
+    receiver.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    DWORD timeout = 2000;
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO,
+               (char*)&timeout, sizeof(timeout));
+
+    int n, w, ack;
+    bool received[100] = {};
+
+    cout << "Enter number of frames: ";
+    cin >> n;
+
+    cout << "Enter window size: ";
+    cin >> w;
+
+    if (n <= 0 || n >= 100 || w <= 0)
+        return 0;
+
+    for (int base = 1; base <= n; base += w)
+    {
+        int end = min(base + w - 1, n);
+        int pending = end - base + 1;
+
+        while (pending > 0)
+        {
+            // Send only unacknowledged frames
+            for (int i = base; i <= end; i++)
+            {
+                if (!received[i])
+                {
+                    sendto(s, (char*)&i, sizeof(i), 0,
+                           (sockaddr*)&receiver, sizeof(receiver));
+
+                    cout << "Sent Frame " << i << endl;
+                }
+            }
+
+            // Receive individual acknowledgements
+            while (pending > 0)
+            {
+                int len = recvfrom(s, (char*)&ack,
+                                   sizeof(ack), 0, NULL, NULL);
+
+                if (len <= 0)
+                {
+                    cout << "Timeout! Retransmitting lost frames\n";
+                    break;
+                }
+
+                if (ack >= base && ack <= end && !received[ack])
+                {
+                    received[ack] = true;
+                    pending--;
+
+                    cout << "Received ACK " << ack << endl;
+                }
+            }
+        }
+    }
+
+    cout << "All frames transmitted successfully\n";
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+receiverrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+#include <iostream>
+#include <winsock2.h>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in receiver = {}, sender = {};
+
+    receiver.sin_family = AF_INET;
+    receiver.sin_port = htons(8080);
+    receiver.sin_addr.s_addr = INADDR_ANY;
+
+    bind(s, (sockaddr*)&receiver, sizeof(receiver));
+
+    int frame;
+    int expected = 1;
+    bool lost = false;
+    bool received[100] = {};
+
+    int size = sizeof(sender);
+
+    cout << "Waiting for frames...\n";
+
+    while (true)
+    {
+        int len = recvfrom(s, (char*)&frame,
+                           sizeof(frame), 0,
+                           (sockaddr*)&sender, &size);
+
+        if (len != sizeof(frame) || frame < 1 || frame >= 100)
+            continue;
+
+        // Intentionally drop Frame 2 once
+        if (frame == 2 && !lost)
+        {
+            cout << "Frame 2 lost intentionally\n";
+            lost = true;
+            continue;
+        }
+
+        // Accept and buffer out-of-order frames
+        if (!received[frame])
+        {
+            received[frame] = true;
+            cout << "Received Frame " << frame << endl;
+        }
+        else
+        {
+            cout << "Duplicate Frame " << frame << endl;
+        }
+
+        // Send individual acknowledgement
+        sendto(s, (char*)&frame, sizeof(frame), 0,
+               (sockaddr*)&sender, size);
+
+        cout << "Sent ACK " << frame << endl;
+
+        // Deliver frames in correct order
+        while (expected < 100 && received[expected])
+        {
+            cout << "Delivered Frame " << expected << endl;
+            expected++;
+        }
+    }
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+******************************************************************************************
+******************************************************************************************
+8)	Dynamic Routing Deployment via Single-Area OSPFv2.
+#include <iostream>
+#include <vector>
+#include <queue>
+
+using namespace std;
+
+#define INF 999999
+
+struct Edge {
+    int target;
+    int weight;
+};
+
+void dijkstra(int num_nodes, const vector<vector<Edge>>& graph, int source) {
+    vector<int> dist(num_nodes, INF);
+    vector<int> prev(num_nodes, -1);
+    
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+    
+    dist[source] = 0;
+    pq.push({0, source});
+    
+    while (!pq.empty()) {
+        int u = pq.top().second;
+        int d = pq.top().first;
+        pq.pop();
+        
+        if (d > dist[u]) continue;
+        
+        for (const auto& edge : graph[u]) {
+            int v = edge.target;
+            int weight = edge.weight;
+            
+            if (dist[u] != INF && dist[u] + weight < dist[v]) {
+                dist[v] = dist[u] + weight;
+                prev[v] = u;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    
+    cout << "\nRouting table for node " << source << ":\n";
+    cout << "Dest\tNext Hop\tCost\n";
+    
+    for (int i = 0; i < num_nodes; ++i) {
+        if (i == source) continue;
+        
+        cout << i << "\t";
+        
+        if (dist[i] == INF) {
+            cout << "-\t\tINF\n";
+        } else {
+            int next_hop = i;
+            while (prev[next_hop] != source && prev[next_hop] != -1) {
+                next_hop = prev[next_hop];
+            }
+            
+            if (prev[next_hop] == -1) {
+                cout << "-\t\t" << dist[i] << "\n"; 
+            } else {
+                 cout << next_hop << "\t\t" << dist[i] << "\n";
+            }
+        }
+    }
+}
+
+int main() {
+    int num_nodes, num_edges;
+    cout << "Enter number of nodes: ";
+    cin >> num_nodes;
+    
+    if (num_nodes <= 0) {
+        cout << "Invalid nodes!\n";
+        return 1;
+    }
+
+    cout << "Enter number of edges: ";
+    cin >> num_edges;
+
+    vector<vector<Edge>> graph(num_nodes);
+
+    cout << "Enter edges (u v weight):\n";
+    for (int i = 0; i < num_edges; ++i) {
+        int u, v, w;
+        cin >> u >> v >> w;
+        if (u >= 0 && u < num_nodes && v >= 0 && v < num_nodes && w >= 0) {
+            graph[u].push_back({v, w});
+            graph[v].push_back({u, w});
+        } else {
+            cout << "Invalid input!\n";
+            --i;
+        }
+    }
+    
+    int choice;
+    cout << "\n1. Single node\n2. All nodes\nEnter choice: ";
+    cin >> choice;
+    
+    if (choice == 1) {
+        int source;
+        cout << "Enter source node: ";
+        cin >> source;
+        if (source >= 0 && source < num_nodes) {
+            dijkstra(num_nodes, graph, source);
+        } else {
+            cout << "Invalid source!\n";
+        }
+    } else if (choice == 2) {
+        for (int i = 0; i < num_nodes; ++i) {
+            dijkstra(num_nodes, graph, i);
+        }
+    } else {
+        cout << "Invalid choice!\n";
+    }
+
+    return 0;
+}
+***************************************************************************
+**************************************************************************
+9)	Dynamic Routing Deployment via RIP.
+#include <iostream>
+using namespace std;
+
+#define INF 999
+
+int main()
+{
+    int n;
+    int cost[20][20], dist[20][20], next[20][20];
+
+    cout << "Enter number of routers: ";
+    cin >> n;
+
+    if (n < 1 || n > 20) return 0;
+
+    cout << "Enter cost matrix (999 for no link):\n";
+
+    for (int i = 0; i < n; i++)
+    {
+        for (int j = 0; j < n; j++)
+        {
+            cin >> cost[i][j];
+            dist[i][j] = cost[i][j];
+
+            if (cost[i][j] == INF)
+                next[i][j] = -1;
+            else
+                next[i][j] = j;
+        }
+    }
+
+    // Distance Vector Routing Algorithm
+    bool updated;
+
+    do
+    {
+        updated = false;
+
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                for (int k = 0; k < n; k++)
+                {
+                    if (cost[i][k] + dist[k][j] < dist[i][j]
+                        && cost[i][k] + dist[k][j] <= 15)
+                    {
+                        dist[i][j] = cost[i][k] + dist[k][j];
+                        next[i][j] = k;
+                        updated = true;
+                    }
+                }
+            }
+        }
+
+    } while (updated);
+
+    // Display routing tables
+    for (int i = 0; i < n; i++)
+    {
+        cout << "\nRouting Table for Router " << i << endl;
+        cout << "Destination\tNext Hop\tCost\n";
+
+        for (int j = 0; j < n; j++)
+        {
+            if (i == j) continue;
+
+            cout << j << "\t\t";
+
+            if (dist[i][j] >= 16)
+                cout << "-\t\tUnreachable\n";
+            else
+                cout << next[i][j] << "\t\t"
+                     << dist[i][j] << endl;
+        }
+    }
+
+    return 0;
+}
+***********************************************************************************
+*********************************************************************************** 
+10)	Write a program using TCP Berkeley socket primitives for wired /wireless network for following. Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool  in peer to peer mode. 
+a.	Say Hello to Each other  
+b.	File transfer  
+
+server code :
+#include <iostream>
+#include <winsock2.h>
+#include <fstream>
+using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET server, client;
+    sockaddr_in addr;
+
+    server = socket(AF_INET, SOCK_STREAM, 0);
+
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(5000);
+    addr.sin_addr.s_addr = INADDR_ANY;
+
+    bind(server, (sockaddr*)&addr, sizeof(addr));
+
+    listen(server, 5);
+
+    cout << "Server is waiting for client..." << endl;
+
+    while (true)
+    {
+        client = accept(server, NULL, NULL);
+
+        cout << "\nClient connected!" << endl;
+
+        char choice;
+        recv(client, &choice, 1, 0);
+
+        if (choice == '1')
+        {
+            char msg[100];
+            int i = 0;
+            char ch;
+
+            while (i < 99)
+            {
+                recv(client, &ch, 1, 0);
+
+                if (ch == '\n')
+                    break;
+
+                msg[i] = ch;
+                i++;
+            }
+
+            msg[i] = '\0';
+
+            cout << "Client says: " << msg << endl;
+
+            string reply = "Hello Client!";
+
+            send(client, reply.c_str(), reply.length(), 0);
+            send(client, "\n", 1, 0);
+
+            cout << "Hello message sent!" << endl;
+        }
+
+        else if (choice == '2')
+        {
+            char filename[100];
+            int i = 0;
+            char ch;
+
+            while (i < 99)
+            {
+                recv(client, &ch, 1, 0);
+
+                if (ch == '\n')
+                    break;
+
+                filename[i] = ch;
+                i++;
+            }
+
+            filename[i] = '\0';
+
+            ofstream file(filename, ios::binary);
+
+            char buffer[1024];
+            int bytes;
+
+            while ((bytes = recv(client, buffer, sizeof(buffer), 0)) > 0)
+            {
+                file.write(buffer, bytes);
+            }
+
+            file.close();
+
+            cout << "File received successfully!" << endl;
+
+            string reply = "File received successfully!";
+            send(client, reply.c_str(), reply.length(), 0);
+            send(client, "\n", 1, 0);
+        }
+
+        closesocket(client);
+    }
+
+    closesocket(server);
+    WSACleanup();
+
+    return 0;
+}
+
+
+client code :
+
+#include <iostream>
+#include <winsock2.h>
+#include <fstream>
+using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET client;
+    sockaddr_in addr;
+
+    while (true)
+    {
+        cout << "\n1. Say Hello";
+        cout << "\n2. Send File";
+        cout << "\n3. Exit";
+
+        cout << "\nEnter choice: ";
+
+        int choice;
+        cin >> choice;
+        cin.ignore();
+
+        if (choice == 3)
+            break;
+
+        // Create socket
+        client = socket(AF_INET, SOCK_STREAM, 0);
+
+        // Set server address
+        addr.sin_family = AF_INET;
+        addr.sin_port = htons(5000);
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+        // Connect to server
+        connect(client, (sockaddr*)&addr, sizeof(addr));
+
+        cout << "Connected to server!" << endl;
+
+        // Part A: Say Hello
+        if (choice == 1)
+        {
+            char ch = '1';
+
+            send(client, &ch, 1, 0);
+
+            string msg;
+
+            cout << "Enter your message: ";
+            getline(cin, msg);
+
+            msg = msg + "\n";
+
+            send(client, msg.c_str(), msg.length(), 0);
+
+            char reply[100];
+            int i = 0;
+            char c;
+
+            while (i < 99)
+            {
+                recv(client, &c, 1, 0);
+
+                if (c == '\n')
+                    break;
+
+                reply[i] = c;
+                i++;
+            }
+
+            reply[i] = '\0';
+
+            cout << "Server says: " << reply << endl;
+        }
+
+        // Part B: File Transfer
+        else if (choice == 2)
+        {
+            char ch = '2';
+
+            send(client, &ch, 1, 0);
+
+            string filename;
+
+            cout << "Enter file name: ";
+            getline(cin, filename);
+
+            string name = filename + "\n";
+
+            send(client, name.c_str(), name.length(), 0);
+
+            ifstream file(filename, ios::binary);
+
+            if (!file)
+            {
+                cout << "File not found!" << endl;
+                closesocket(client);
+                continue;
+            }
+
+            char buffer[1024];
+
+            while (file.read(buffer, sizeof(buffer)) || file.gcount() > 0)
+            {
+                send(client, buffer, file.gcount(), 0);
+            }
+
+            file.close();
+
+            // Tell server that file sending is complete
+            shutdown(client, SD_SEND);
+
+            char reply[100];
+            int i = 0;
+            char c;
+
+            while (i < 99)
+            {
+                int n = recv(client, &c, 1, 0);
+
+                if (n <= 0 || c == '\n')
+                    break;
+
+                reply[i] = c;
+                i++;
+            }
+
+            reply[i] = '\0';
+
+            cout << "Server says: " << reply << endl;
+        }
+
+        else
+        {
+            cout << "Invalid choice!" << endl;
+        }
+
+        closesocket(client);
+    }
+
+    WSACleanup();
+
+    return 0;
+}
+**************************************************************
+**************************************************************
+11. Write a program using TCP Berkeley socket primitives for wired /wireless network for following. Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool  in peer to peer mode. 
+a.	Calculator (Arithmetic) 
+b.	Calculator (Trigonometry) 
+server code :
+
+#include <iostream>
+#include <winsock2.h>
+#include <sstream>
+#include <cmath>
+#include <string>
+using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
+
+// Receive one complete line from client
+bool receiveLine(SOCKET client, string &message)
+{
+    message = "";
+    char ch;
+
+    while (true)
+    {
+        int n = recv(client, &ch, 1, 0);
+
+        if (n <= 0)
+            return false;
+
+        if (ch == '\n')
+            break;
+
+        message += ch;
+    }
+
+    return true;
+}
+
+// Send complete message to client
+bool sendMessage(SOCKET client, string message)
+{
+    int sent = 0;
+
+    while (sent < (int)message.length())
+    {
+        int n = send(client, message.c_str() + sent,
+                     (int)message.length() - sent, 0);
+
+        if (n <= 0)
+            return false;
+
+        sent += n;
+    }
+
+    return true;
+}
+
+int main()
+{
+    WSADATA wsa;
+    SOCKET server, client;
+    sockaddr_in address;
+
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    server = socket(AF_INET, SOCK_STREAM, 0);
+
+    address.sin_family = AF_INET;
+    address.sin_port = htons(5000);
+    address.sin_addr.s_addr = INADDR_ANY;
+
+    bind(server, (sockaddr*)&address, sizeof(address));
+
+    listen(server, 1);
+
+    cout << "Server is waiting for client..." << endl;
+
+    client = accept(server, NULL, NULL);
+
+    cout << "Client connected!" << endl;
+
+    string message;
+
+    while (receiveLine(client, message))
+    {
+        stringstream ss(message);
+
+        string type, operation;
+        double a, b, result;
+
+        ss >> type;
+
+        if (type == "Q")
+        {
+            sendMessage(client, "BYE\n");
+            break;
+        }
+
+        if (type == "A")
+        {
+            ss >> operation >> a >> b;
+
+            if (operation == "+")
+                result = a + b;
+            else if (operation == "-")
+                result = a - b;
+            else if (operation == "*")
+                result = a * b;
+            else if (operation == "/")
+            {
+                if (b == 0)
+                {
+                    sendMessage(client, "Cannot divide by zero\n");
+                    continue;
+                }
+                result = a / b;
+            }
+            else
+            {
+                sendMessage(client, "Invalid operation\n");
+                continue;
+            }
+
+            cout << "Arithmetic calculation received" << endl;
+        }
+
+        else if (type == "T")
+        {
+            ss >> operation >> a;
+
+            double radians = a * 3.141592653589793 / 180.0;
+
+            if (operation == "SIN")
+                result = sin(radians);
+            else if (operation == "COS")
+                result = cos(radians);
+            else if (operation == "TAN")
+            {
+                if (fabs(cos(radians)) < 0.000001)
+                {
+                    sendMessage(client, "Tangent is undefined\n");
+                    continue;
+                }
+
+                result = tan(radians);
+            }
+            else
+            {
+                sendMessage(client, "Invalid operation\n");
+                continue;
+            }
+
+            cout << "Trigonometry calculation received" << endl;
+        }
+
+        else
+        {
+            sendMessage(client, "Invalid request\n");
+            continue;
+        }
+
+        string answer = to_string(result) + "\n";
+
+        sendMessage(client, answer);
+
+        cout << "Result sent to client: " << result << endl;
+    }
+
+    cout << "Client disconnected." << endl;
+
+    closesocket(client);
+    closesocket(server);
+    WSACleanup();
+
+    return 0;
+}
+
+
+client code :
+#include <iostream>
+#include <winsock2.h>
+#include <string>
+#include <sstream>
+using namespace std;
+
+#pragma comment(lib, "ws2_32.lib")
+
+// Receive one complete line from server
+bool receiveLine(SOCKET client, string &message)
+{
+    message = "";
+    char ch;
+
+    while (true)
+    {
+        int n = recv(client, &ch, 1, 0);
+
+        if (n <= 0)
+            return false;
+
+        if (ch == '\n')
+            break;
+
+        message += ch;
+    }
+
+    return true;
+}
+
+// Send complete message to server
+bool sendMessage(SOCKET client, string message)
+{
+    int sent = 0;
+
+    while (sent < (int)message.length())
+    {
+        int n = send(client, message.c_str() + sent,
+                     (int)message.length() - sent, 0);
+
+        if (n <= 0)
+            return false;
+
+        sent += n;
+    }
+
+    return true;
+}
+
+int main()
+{
+    WSADATA wsa;
+    SOCKET client;
+    sockaddr_in address;
+
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    client = socket(AF_INET, SOCK_STREAM, 0);
+
+    address.sin_family = AF_INET;
+    address.sin_port = htons(5000);
+    address.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    connect(client, (sockaddr*)&address, sizeof(address));
+
+    cout << "Connected to calculator server!" << endl;
+
+    int choice;
+
+    while (true)
+    {
+        cout << "\n===== TCP CALCULATOR =====" << endl;
+        cout << "1. Arithmetic Calculator" << endl;
+        cout << "2. Trigonometry Calculator" << endl;
+        cout << "0. Exit" << endl;
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        if (choice == 0)
+        {
+            sendMessage(client, "Q\n");
+
+            string reply;
+            receiveLine(client, reply);
+
+            cout << reply << endl;
+            break;
+        }
+
+        string request;
+
+        if (choice == 1)
+        {
+            int op;
+            double a, b;
+
+            cout << "\n1. Addition" << endl;
+            cout << "2. Subtraction" << endl;
+            cout << "3. Multiplication" << endl;
+            cout << "4. Division" << endl;
+
+            cout << "Enter operation: ";
+            cin >> op;
+
+            cout << "Enter two numbers: ";
+            cin >> a >> b;
+
+            string symbol;
+
+            if (op == 1)
+                symbol = "+";
+            else if (op == 2)
+                symbol = "-";
+            else if (op == 3)
+                symbol = "*";
+            else if (op == 4)
+                symbol = "/";
+            else
+            {
+                cout << "Invalid choice!" << endl;
+                continue;
+            }
+
+            stringstream ss;
+            ss << "A " << symbol << " " << a << " " << b << "\n";
+            request = ss.str();
+        }
+
+        else if (choice == 2)
+        {
+            int op;
+            double angle;
+
+            cout << "\n1. Sine" << endl;
+            cout << "2. Cosine" << endl;
+            cout << "3. Tangent" << endl;
+
+            cout << "Enter operation: ";
+            cin >> op;
+
+            cout << "Enter angle in degrees: ";
+            cin >> angle;
+
+            string function;
+
+            if (op == 1)
+                function = "SIN";
+            else if (op == 2)
+                function = "COS";
+            else if (op == 3)
+                function = "TAN";
+            else
+            {
+                cout << "Invalid choice!" << endl;
+                continue;
+            }
+
+            stringstream ss;
+            ss << "T " << function << " " << angle << "\n";
+            request = ss.str();
+        }
+
+        else
+        {
+            cout << "Invalid choice!" << endl;
+            continue;
+        }
+
+        if (!sendMessage(client, request))
+        {
+            cout << "Sending failed!" << endl;
+            break;
+        }
+
+        string reply;
+
+        if (!receiveLine(client, reply))
+        {
+            cout << "Server disconnected!" << endl;
+            break;
+        }
+
+        cout << "Result = " << reply << endl;
+    }
+
+    closesocket(client);
+    WSACleanup();
+
+    return 0;
+}
+**********************************************************************
+*******************************************************************
+12. Write a program using TCP Berkeley socket primitives for wired /wireless network for following. Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool  in peer to peer mode.
+a.	Audio file transfer
+b.	Video file transfer
+
+server code :
+
+#include <iostream>
+#include <fstream>
+#include <winsock2.h>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET serverSocket, clientSocket;
+    struct sockaddr_in serverAddress;
+
+    // Create socket
+    serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+
+    // Set server address
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(5000);
+    serverAddress.sin_addr.s_addr = INADDR_ANY;
+
+    // Bind socket
+    bind(serverSocket, (struct sockaddr*)&serverAddress,
+         sizeof(serverAddress));
+
+    // Listen for client
+    listen(serverSocket, 1);
+
+    cout << "Server waiting for client..." << endl;
+
+    // Accept client
+    clientSocket = accept(serverSocket, NULL, NULL);
+
+    cout << "Client connected!" << endl;
+
+    // Receive filename
+    char fileName[256];
+    int i = 0;
+    char ch;
+
+    while (i < 255)
+    {
+        int n = recv(clientSocket, &ch, 1, 0);
+
+        if (n <= 0 || ch == '\n')
+            break;
+
+        fileName[i] = ch;
+        i++;
+    }
+
+    fileName[i] = '\0';
+
+    // Create received filename
+    string outputName = "received_" + string(fileName);
+
+    // Open file in binary mode
+    ofstream outputFile(outputName, ios::binary);
+
+    if (!outputFile)
+    {
+        cout << "Cannot create file!" << endl;
+        closesocket(clientSocket);
+        closesocket(serverSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    // Receive file data
+    char buffer[4096];
+    int bytes;
+
+    while ((bytes = recv(clientSocket, buffer, sizeof(buffer), 0)) > 0)
+    {
+        outputFile.write(buffer, bytes);
+    }
+
+    outputFile.close();
+
+    cout << "File received successfully!" << endl;
+    cout << "Saved as: " << outputName << endl;
+
+    // Send confirmation to client
+    string message = "File received successfully!";
+    send(clientSocket, message.c_str(), message.length(), 0);
+
+    // Close sockets
+    closesocket(clientSocket);
+    closesocket(serverSocket);
+
+    WSACleanup();
+
+    return 0;
+}
+
+client code :
+
+#include <iostream>
+#include <fstream>
+#include <winsock2.h>
+using namespace std;
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET clientSocket;
+    struct sockaddr_in serverAddress;
+
+    // Create socket
+    clientSocket = socket(AF_INET, SOCK_STREAM, 0);
+
+    // Set server address
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(5000);
+    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    // Connect to server
+    connect(clientSocket, (struct sockaddr*)&serverAddress,
+            sizeof(serverAddress));
+
+    cout << "Connected to server!" << endl;
+
+    int choice;
+    string fileName;
+
+    cout << "\n1. Audio File Transfer";
+    cout << "\n2. Video File Transfer";
+    cout << "\nEnter your choice: ";
+    cin >> choice;
+
+    if (choice == 1)
+        cout << "Enter audio filename: ";
+    else if (choice == 2)
+        cout << "Enter video filename: ";
+    else
+    {
+        cout << "Invalid choice!" << endl;
+        closesocket(clientSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    cin >> fileName;
+
+    // Open file in binary mode
+    ifstream inputFile(fileName, ios::binary);
+
+    if (!inputFile)
+    {
+        cout << "File not found!" << endl;
+        closesocket(clientSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    // Send filename followed by newline
+    string name = fileName + "\n";
+    send(clientSocket, name.c_str(), name.length(), 0);
+
+    // Send file data
+    char buffer[4096];
+
+    while (inputFile.read(buffer, sizeof(buffer)) || inputFile.gcount() > 0)
+    {
+        int bytes = inputFile.gcount();
+        int sent = 0;
+
+        while (sent < bytes)
+        {
+            int n = send(clientSocket, buffer + sent, bytes - sent, 0);
+
+            if (n <= 0)
+                break;
+
+            sent += n;
+        }
+
+        if (sent < bytes)
+            break;
+    }
+
+    inputFile.close();
+
+    // Tell server that sending is complete
+    shutdown(clientSocket, SD_SEND);
+
+    cout << "\nFile sent successfully!" << endl;
+
+    // Receive server confirmation
+    char response[100];
+    int n = recv(clientSocket, response, sizeof(response) - 1, 0);
+
+    if (n > 0)
+    {
+        response[n] = '\0';
+        cout << "Server: " << response << endl;
+    }
+
+    // Close socket
+    closesocket(clientSocket);
+    WSACleanup();
+
+    return 0;
+}
+*******************************************************************************************
+*****************************************************************************************
+13)Write a program using UDP Berkeley Sockets for wired/wireless network to enable file transfer (Script, Text, Audio and Video one file each) between two machines. Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool in peer to peer mode.  
+
+server code :
+
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <winsock2.h>
+using namespace std;
+
+#define PORT 5000
+#define SIZE 1024
+
+// Packet structure
+struct Packet
+{
+    int type;
+    int seq;
+    int length;
+    long long fileSize;
+    char data[SIZE];
+};
+
+// Send acknowledgement
+void sendACK(SOCKET s, sockaddr_in client, int seq)
+{
+    Packet ack = {};
+    ack.type = 4;
+    ack.seq = seq;
+
+    sendto(s, (char*)&ack, sizeof(ack), 0,
+           (sockaddr*)&client, sizeof(client));
+}
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET serverSocket;
+    sockaddr_in serverAddress, clientAddress;
+    int clientLength = sizeof(clientAddress);
+
+    // Create UDP socket
+    serverSocket = socket(AF_INET, SOCK_DGRAM, 0);
+
+    // Set server address
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(PORT);
+    serverAddress.sin_addr.s_addr = INADDR_ANY;
+
+    // Bind socket
+    bind(serverSocket, (sockaddr*)&serverAddress,
+         sizeof(serverAddress));
+
+    cout << "UDP Server waiting for file..." << endl;
+
+    Packet p;
+    ofstream outputFile;
+    string outputName;
+    int expectedSeq = 1;
+    long long receivedSize = 0;
+    long long totalSize = 0;
+
+    while (true)
+    {
+        p = {};
+
+        int n = recvfrom(serverSocket, (char*)&p, sizeof(p), 0,
+                         (sockaddr*)&clientAddress, &clientLength);
+
+        if (n <= 0)
+            continue;
+
+        // Receive file information
+        if (p.type == 1)
+        {
+            string fileName(p.data, p.length);
+
+            // Keep only the filename, not its folder path
+            size_t pos = fileName.find_last_of("/\\");
+            if (pos != string::npos)
+                fileName = fileName.substr(pos + 1);
+
+            if (fileName.empty())
+                fileName = "unknown_file";
+
+            outputName = "received_" + fileName;
+            totalSize = p.fileSize;
+            receivedSize = 0;
+            expectedSeq = 1;
+
+            outputFile.close();
+            outputFile.open(outputName, ios::binary);
+
+            if (!outputFile)
+            {
+                cout << "Cannot create file!" << endl;
+                sendACK(serverSocket, clientAddress, 0);
+                continue;
+            }
+
+            cout << "\nReceiving: " << fileName << endl;
+            cout << "File size: " << totalSize << " bytes" << endl;
+
+            sendACK(serverSocket, clientAddress, 0);
+        }
+
+        // Receive file data
+        else if (p.type == 2 && outputFile.is_open())
+        {
+            if (p.seq == expectedSeq)
+            {
+                if (p.length > 0 && p.length <= SIZE)
+                {
+                    outputFile.write(p.data, p.length);
+                    receivedSize += p.length;
+                    expectedSeq++;
+                }
+            }
+
+            // Acknowledge current or duplicate packet
+            if (p.seq < expectedSeq)
+                sendACK(serverSocket, clientAddress, p.seq);
+        }
+
+        // File transfer completed
+        else if (p.type == 3 && outputFile.is_open())
+        {
+            if (receivedSize == totalSize)
+            {
+                outputFile.close();
+
+                cout << "File received successfully!" << endl;
+                cout << "Saved as: " << outputName << endl;
+
+                sendACK(serverSocket, clientAddress, p.seq);
+                break;
+            }
+            else
+            {
+                cout << "File is incomplete. Waiting for missing data."
+                     << endl;
+            }
+        }
+    }
+
+    closesocket(serverSocket);
+    WSACleanup();
+
+    return 0;
+}
+
+
+client code :
+
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <limits>
+#include <winsock2.h>
+using namespace std;
+
+#define PORT 5000
+#define SIZE 1024
+
+// Packet structure (same as server)
+struct Packet
+{
+    int type;
+    int seq;
+    int length;
+    long long fileSize;
+    char data[SIZE];
+};
+
+// Send packet and wait for acknowledgement
+bool sendPacket(SOCKET s, sockaddr_in server, Packet p, int ackSeq)
+{
+    Packet ack;
+    int serverLength = sizeof(server);
+
+    for (int attempt = 1; attempt <= 10; attempt++)
+    {
+        sendto(s, (char*)&p, sizeof(p), 0,
+               (sockaddr*)&server, sizeof(server));
+
+        int n = recvfrom(s, (char*)&ack, sizeof(ack), 0,
+                         (sockaddr*)&server, &serverLength);
+
+        if (n > 0 && ack.type == 4 && ack.seq == ackSeq)
+            return true;
+
+        cout << "Waiting for ACK... Retrying packet "
+             << ackSeq << endl;
+    }
+
+    return false;
+}
+
+int main()
+{
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+
+    SOCKET clientSocket;
+    sockaddr_in serverAddress;
+
+    // Create UDP socket
+    clientSocket = socket(AF_INET, SOCK_DGRAM, 0);
+
+    // Set server address
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(PORT);
+
+    string serverIP;
+    cout << "Enter server IP address (127.0.0.1 for same laptop): ";
+    cin >> serverIP;
+
+    serverAddress.sin_addr.s_addr = inet_addr(serverIP.c_str());
+
+    // Set 2-second acknowledgement timeout
+    DWORD timeout = 2000;
+    setsockopt(clientSocket, SOL_SOCKET, SO_RCVTIMEO,
+               (char*)&timeout, sizeof(timeout));
+
+    int choice;
+    string fileName;
+
+    cout << "\n1. Script File";
+    cout << "\n2. Text File";
+    cout << "\n3. Audio File";
+    cout << "\n4. Video File";
+    cout << "\nEnter your choice: ";
+    cin >> choice;
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    if (choice < 1 || choice > 4)
+    {
+        cout << "Invalid choice!" << endl;
+        closesocket(clientSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    cout << "Enter filename: ";
+    getline(cin, fileName);
+
+    // Open file in binary mode
+    ifstream inputFile(fileName, ios::binary);
+
+    if (!inputFile)
+    {
+        cout << "File not found!" << endl;
+        closesocket(clientSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    // Find file size
+    inputFile.seekg(0, ios::end);
+    long long fileSize = inputFile.tellg();
+    inputFile.seekg(0, ios::beg);
+
+    // Send filename and file size
+    Packet p = {};
+    p.type = 1;
+    p.seq = 0;
+    p.length = (int)fileName.length();
+    p.fileSize = fileSize;
+
+    if (p.length <= 0 || p.length > SIZE)
+    {
+        cout << "Invalid filename length!" << endl;
+        inputFile.close();
+        closesocket(clientSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    for (int i = 0; i < p.length; i++)
+        p.data[i] = fileName[i];
+
+    if (!sendPacket(clientSocket, serverAddress, p, 0))
+    {
+        cout << "Server did not acknowledge file information."
+             << endl;
+        inputFile.close();
+        closesocket(clientSocket);
+        WSACleanup();
+        return 0;
+    }
+
+    // Send file data in chunks
+    int seq = 1;
+    char buffer[SIZE];
+    bool transferOK = true;
+
+    while (inputFile.read(buffer, SIZE) || inputFile.gcount() > 0)
+    {
+        int bytes = inputFile.gcount();
+
+        Packet dataPacket = {};
+        dataPacket.type = 2;
+        dataPacket.seq = seq;
+        dataPacket.length = bytes;
+
+        for (int i = 0; i < bytes; i++)
+            dataPacket.data[i] = buffer[i];
+
+        if (!sendPacket(clientSocket, serverAddress,
+                        dataPacket, seq))
+        {
+            cout << "Transfer failed!" << endl;
+            transferOK = false;
+            break;
+        }
+
+        seq++;
+    }
+
+    inputFile.close();
+
+    // Send end-of-file packet
+    if (transferOK)
+    {
+        Packet endPacket = {};
+        endPacket.type = 3;
+        endPacket.seq = seq;
+
+        if (sendPacket(clientSocket, serverAddress,
+                       endPacket, seq))
+        {
+            cout << "\nFile transferred successfully!" << endl;
+        }
+        else
+        {
+            cout << "Server did not confirm completion." << endl;
+        }
+    }
+
+    closesocket(clientSocket);
+    WSACleanup();
+
+    return 0;
+}
+***************************************************************************************************
+**************************************************************************************************
+14.	Analyze packet formats of Ethernet, IP, TCP and UDP captured using Wireshark/Fiddler for traffic analysis tool in peer to peer mode for wired and wireless networks. 
+# Experiment 14 – Packet Analysis using Wireshark
+
+**Aim:** Analyze packet formats of Ethernet, IP, TCP and UDP using Wireshark in peer-to-peer mode on a single laptop.
+
+**Requirements:** Wireshark, CMD, C++ TCP and UDP Hello programs.
+
+## 1. Necessary steps
+
+### A. Capture IP packets
+
+1. Open Wireshark.
+2. Select **Adapter for loopback traffic capture**.
+3. Start capturing packets.
+4. Open CMD and execute:
+
+```
+ping 127.0.0.1
+```
+
+5. Apply the filter `ip`.
+6. Expand the Internet Protocol Version 4 header and observe its fields.
+
+### B. Capture TCP packets
+
+1. Run your TCP Hello receiver in Terminal 1.
+2. Run your TCP Hello sender in Terminal 2.
+3. Use `127.0.0.1` as the destination IP.
+4. Apply the filter `tcp`.
+5. Observe the TCP header and three-way handshake.
+
+### C. Capture UDP packets
+
+1. Run your UDP Hello receiver in Terminal 1.
+2. Run your UDP Hello sender in Terminal 2.
+3. Apply the filter `udp`.
+4. Observe the UDP header and transmitted message.
+
+### D. Capture Ethernet frames
+
+1. Select the active Wi-Fi or Ethernet interface in Wireshark.
+2. Start capturing.
+3. Execute `ipconfig` in CMD.
+4. Find your default gateway and ping it.
+
+```
+ping 192.168.1.1
+```
+
+Replace this IP with your actual default gateway.
+
+5. Apply the filter `eth`.
+6. Observe source MAC, destination MAC and EtherType if Ethernet-style headers are available.
+
+## 2. Packet formats
+
+**Ethernet – Data Link Layer**
+
+Destination MAC
+
+6 bytes
+
+Source MAC
+
+6 bytes
+
+Type
+
+2 bytes
+
+Header size: 14 bytes (without VLAN tags).
+
+**IPv4 – Network Layer**
+
+Version
+
+Header Length
+
+Total Length
+
+Identification
+
+Flags
+
+Fragment Offset
+
+TTL
+
+Protocol
+
+Checksum
+
+Source IP Address
+
+Destination IP Address
+
+Minimum header size: 20 bytes. Major fields shown.
+
+**TCP – Transport Layer**
+
+Source Port
+
+Destination Port
+
+Sequence Number
+
+Acknowledgement Number
+
+Header Length
+
+Flags
+
+Window Size
+
+Checksum
+
+Urgent Pointer
+
+Minimum header size: 20 bytes.
+
+**UDP – Transport Layer**
+
+Source Port
+
+2 bytes
+
+Destination Port
+
+2 bytes
+
+Length
+
+2 bytes
+
+Checksum
+
+2 bytes
+
+Fixed header size: 8 bytes.
+
+## 3. Important Wireshark filters
+
+| Filter                 | Purpose              |
+| ---------------------- | -------------------- |
+| `eth`                  | Ethernet frames      |
+| `ip`                   | IPv4 packets         |
+| `tcp`                  | TCP segments         |
+| `udp`                  | UDP datagrams        |
+| `icmp`                 | Ping packets         |
+| `arp`                  | Address resolution   |
+| `tcp.port == 8080`     | Specific TCP traffic |
+| `udp.port == 8080`     | Specific UDP traffic |
+| `ip.addr == 127.0.0.1` | Loopback IP traffic  |
+| `tcp.flags.syn == 1`   | TCP SYN packets      |
+
+## 4. TCP three-way handshake
+
+```
+<svg viewBox="0 0 320 180" width="100%" xmlns="http://www.w3.org/2000/svg"><text x="40" y="18" font-size="12" font-weight="bold" text-anchor="middle" fill="currentColor">Sender</text><text x="280" y="18" font-size="12" font-weight="bold" text-anchor="middle" fill="currentColor">Receiver</text><path d="M40 28 V170 M280 28 V170" stroke="currentColor" opacity=".4" stroke-dasharray="4 4" /><path d="M40 42 L280 62 l-10 -6 M280 62 l-10 4" stroke="#2563eb" stroke-width="2" fill="none" /><text x="160" y="42" text-anchor="middle" font-size="12" fill="#2563eb">SYN</text><path d="M280 85 L40 105 l10 -6 M40 105 l10 4" stroke="#d97706" stroke-width="2" fill="none" /><text x="160" y="85" text-anchor="middle" font-size="12" fill="#d97706">SYN + ACK</text><path d="M40 128 L280 148 l-10 -6 M280 148 l-10 4" stroke="#16a34a" stroke-width="2" fill="none" /><text x="160" y="128" text-anchor="middle" font-size="12" fill="#16a34a">ACK</text><text x="160" y="170" text-anchor="middle" font-size="11" fill="currentColor">Connection established</text></svg>
+```
+
+UDP does not require any handshake.
+
+## 5. Important concepts for viva
+
+| Concept          | Simple meaning                                                |
+| ---------------- | ------------------------------------------------------------- |
+| Wireshark        | Network packet capturing and analysis tool.                   |
+| Fiddler          | HTTP/HTTPS traffic debugging tool.                            |
+| Loopback address | `127.0.0.1`, used for communication within the same computer. |
+| Ethernet         | Data transmission using MAC addresses.                        |
+| IP               | Logical addressing and routing.                               |
+| TCP              | Reliable, connection-oriented protocol.                       |
+| UDP              | Connectionless protocol with low overhead.                    |
+| MAC address      | 48-bit physical network address.                              |
+| IPv4 address     | 32-bit logical address.                                       |
+| Port number      | Identifies an application or service.                         |
+| TTL              | Limits the number of hops an IP packet can traverse.          |
+| Checksum         | Used for error detection.                                     |
+| Sequence number  | Identifies the position of TCP data.                          |
+| ACK              | Acknowledgement of received data.                             |
+| Encapsulation    | Adding protocol headers to data.                              |
+| ICMP             | Protocol used by ping.                                        |
+| ARP              | Resolves IPv4 addresses into MAC addresses.                   |
+
+## 6. TCP vs UDP
+
+| TCP                    | UDP                          |
+| ---------------------- | ---------------------------- |
+| Connection-oriented    | Connectionless               |
+| Reliable               | No delivery guarantee        |
+| Acknowledgements       | No built-in acknowledgements |
+| Three-way handshake    | No handshake                 |
+| Minimum 20-byte header | 8-byte header                |
+| HTTP/1.1, FTP, SSH     | DNS, streaming, gaming       |
+
+## 7. Quick revision
+
+| Protocol | OSI layer | Header size      | Addressing |
+| -------- | --------- | ---------------- | ---------- |
+| Ethernet | Layer 2   | 14 bytes         | MAC        |
+| IPv4     | Layer 3   | Minimum 20 bytes | IP         |
+| TCP      | Layer 4   | Minimum 20 bytes | Port       |
+| UDP      | Layer 4   | 8 bytes          | Port       |
+
+**For the lab exam:** No new C++ program is required. Reuse your TCP and UDP Hello programs and demonstrate the captured packets.
+
+**Limitation:** Loopback communication generates IP, TCP and UDP traffic but not actual Ethernet frames. Capture Ethernet-style frames using your active network interface. This single-laptop approach demonstrates local process communication, but not a complete two-computer wired and wireless network setup.
+*************************************************************
+**************************************************************
+15.	Implement Subnetting and Test IP Addressing Schemes using a packet tracer tool.
+# **Experiment 15 – Subnetting and Testing IP Addressing using Cisco Packet Tracer**
+
+**Aim:** Divide a large network into smaller subnetworks, assign IP addresses to devices and verify connectivity using the ping utility.
+
+**Software:** Cisco Packet Tracer.
+
+**C++ code is not required for this experiment.**
+
+## **1. What is subnetting?**
+
+Subnetting is the process of dividing a large network into smaller logical networks called subnets.
+
+Advantages:
+
+- Efficient utilization of IP addresses.
+- Reduces broadcast traffic.
+- Improves network management and security.
+- Improves network performance.
+
+## **2. Subnetting calculation**
+
+For this demonstration, consider the network **192.168.1.0/24** and divide it into four equal subnets.
+
+Number of borrowed bits:
+
+\\[ 2^n=4 \Rightarrow n=2 \\]
+
+New prefix = 24 + 2 = **/26**
+
+New subnet mask = **255.255.255.192**
+
+Block size = 256 − 192 = **64**
+
+Usable hosts per subnet:
+
+\\[ 2^6-2=62 \\]
+
+| Subnet | Network ID    | Usable IP range | Broadcast IP |
+| ------ | ------------- | --------------- | ------------ |
+| 1      | 192.168.1.0   | .1 – .62        | .63          |
+| 2      | 192.168.1.64  | .65 – .126      | .127         |
+| 3      | 192.168.1.128 | .129 – .190     | .191         |
+| 4      | 192.168.1.192 | .193 – .254     | .255         |
+
+## **3. Network topology**
+
+For simplicity, implement the first two subnets in Packet Tracer.
+
+### **Devices required**
+
+- 1 Router (2911)
+- 2 Switches (2960)
+- 4 PCs
+- Copper Straight-Through cables
+
+## **4. Necessary steps**
+
+### **Step 1: Connect the devices**
+
+Connect PC0 and PC1 to Switch0, PC2 and PC3 to Switch1. Connect both switches to the router using separate GigabitEthernet interfaces.
+
+### **Step 2: Assign IP addresses**
+
+Go to each PC → Desktop → IP Configuration.
+
+| Device | IP address   | Subnet mask     | Default gateway |
+| ------ | ------------ | --------------- | --------------- |
+| PC0    | 192.168.1.2  | 255.255.255.192 | 192.168.1.1     |
+| PC1    | 192.168.1.3  | 255.255.255.192 | 192.168.1.1     |
+| PC2    | 192.168.1.66 | 255.255.255.192 | 192.168.1.65    |
+| PC3    | 192.168.1.67 | 255.255.255.192 | 192.168.1.65    |
+
+### **Step 3: Configure the router**
+
+Open Router0 → CLI.
+
+```
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.192
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 192.168.1.65 255.255.255.192
+no shutdown
+exit
+
+end
+```
+
+### **Step 4: Verify router configuration**
+
+```
+show ip interface brief
+show ip route
+```
+
+Both configured interfaces should show `up/up`.
+
+### **Step 5: Test connectivity**
+
+Open PC0 → Desktop → Command Prompt.
+
+```
+ping 192.168.1.3
+ping 192.168.1.1
+ping 192.168.1.66
+ping 192.168.1.67
+```
+
+| Test           | Expected result                              |
+| -------------- | -------------------------------------------- |
+| PC0 to PC1     | Successful — same subnet                     |
+| PC0 to Router0 | Successful — gateway                         |
+| PC0 to PC2     | Successful — different subnet through router |
+| PC0 to PC3     | Successful — different subnet through router |
+
+No RIP or OSPF configuration is required because both subnets are directly connected to the same router.
+
+## **5. Important subnetting formulas**
+
+| Parameter                  | Formula                         |
+| -------------------------- | ------------------------------- |
+| Number of subnets          | \\(2^n\\)                       |
+| Total addresses per subnet | \\(2^h\\)                       |
+| Usable hosts per subnet    | \\(2^h-2\\)                     |
+| New prefix                 | Original prefix + borrowed bits |
+| Block size                 | 256 − relevant mask octet       |
+
+Where `n` = borrowed bits and `h` = remaining host bits. The usable-host formula applies to conventional IPv4 subnets.
+
+## **6. Subnetting quick revision table**
+
+| CIDR | Subnet mask     | Total IPs | Usable hosts |
+| ---- | --------------- | --------- | ------------ |
+| /24  | 255.255.255.0   | 256       | 254          |
+| /25  | 255.255.255.128 | 128       | 126          |
+| /26  | 255.255.255.192 | 64        | 62           |
+| /27  | 255.255.255.224 | 32        | 30           |
+| /28  | 255.255.255.240 | 16        | 14           |
+| /29  | 255.255.255.248 | 8         | 6            |
+| /30  | 255.255.255.252 | 4         | 2            |
+
+## **7. Important viva questions and concepts**
+
+| Question                                           | Simple answer                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| What is subnetting?                                | Dividing a large network into smaller networks.                  |
+| What is a subnet mask?                             | Identifies the network and host portions of an IP address.       |
+| What is a network ID?                              | Identifies a particular network.                                 |
+| What is a broadcast address?                       | Address used to send data to all hosts in a subnet.              |
+| What is a default gateway?                         | Router address used to communicate with other networks.          |
+| What is CIDR?                                      | Classless Inter-Domain Routing.                                  |
+| What is FLSM?                                      | Fixed Length Subnet Mask. All subnets have equal sizes.          |
+| What is VLSM?                                      | Variable Length Subnet Mask. Subnets can have different sizes.   |
+| Which subnetting method is used here?              | FLSM.                                                            |
+| Why subtract 2 from total addresses?               | One is the network address and another is the broadcast address. |
+| Can different subnets communicate without routing? | No, routing is required.                                         |
+| IPv4 address size?                                 | 32 bits.                                                         |
+| IPv6 address size?                                 | 128 bits.                                                        |
+| Which protocol does ping use?                      | ICMP.                                                            |
+| Which layer performs routing?                      | Network layer.                                                   |
+| How many usable hosts in /26?                      | 62 hosts.                                                        |
+| What is supernetting?                              | Combining contiguous networks into a larger address block.       |
+
+**For the lab exam:** Remember subnetting calculation, IP assignment, router configuration and ping testing. The above example calculates four equal subnets but implements two to keep the practical simple. If your faculty specifies a different network or number of subnets, calculate the addressing scheme accordingly.
+*******************************************************************************************
+********************************************************************************************
+17.	Write a program to analyze following packet formats captured through Wireshark for wired Network. 1. Ethernet 2. IP 3.TCP 4. UDP
+# **Experiment 17 – Packet Analysis using C++**
+
+**Aim:** Write a C++ program to analyze Ethernet, IP, TCP and UDP packet formats captured using Wireshark for a wired network.
+
+**Requirements:** Wireshark, C++ compiler, captured `.pcap` file.
+
+## **1. Basic working**
+
+TCP / UDP Hello Program
+
+Wireshark Packet Capture
+
+Save as packets.pcap
+
+C++ Packet Analyzer
+
+Ethernet
+
+IP
+
+TCP
+
+UDP
+
+## **2. Necessary steps**
+
+1. Open Wireshark and select the Ethernet interface.
+2. Start capturing packets.
+3. Generate TCP, UDP and ICMP traffic using your existing programs or network applications.
+4. Stop capturing.
+5. Go to **File → Save As**.
+6. Select the `.pcap` file format (not `.pcapng`).
+7. Save the file as `packets.pcap`.
+8. Run the following C++ program to analyze the captured packets.
+
+## **3. C++ code**
+
+This version reads a standard PCAP file directly, so you do not need to install the Npcap SDK or additional C++ libraries.
+
+**File:&#x20;**`analyzer.cpp`
+
+```
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <iomanip>
+using namespace std;
+
+// Read a 2-byte network field
+int read16(const unsigned char* p)
+{
+    return (p[0] << 8) | p[1];
+}
+
+// Read a 4-byte network field
+unsigned int read32(const unsigned char* p)
+{
+    return ((unsigned int)p[0] << 24) |
+           ((unsigned int)p[1] << 16) |
+           ((unsigned int)p[2] << 8) | p[3];
+}
+
+// Print MAC address
+void printMAC(const unsigned char* p)
+{
+    for (int i = 0; i < 6; i++)
+    {
+        if (i != 0) cout << ":";
+        cout << hex << setw(2) << setfill('0')
+             << (int)p[i];
+    }
+    cout << dec << setfill(' ');
+}
+
+// Print IPv4 address
+void printIP(const unsigned char* p)
+{
+    for (int i = 0; i < 4; i++)
+    {
+        if (i != 0) cout << ".";
+        cout << (int)p[i];
+    }
+}
+
+int main()
+{
+    ifstream file("packets.pcap", ios::binary);
+
+    if (!file)
+    {
+        cout << "File not found";
+        return 0;
+    }
+
+    unsigned char header[24];
+
+    if (!file.read((char*)header, 24))
+        return 0;
+
+    // Check standard little-endian PCAP format
+    if (read32(header) != 0xd4c3b2a1 &&
+        read32(header) != 0x4d3cb2a1)
+    {
+        cout << "Unsupported PCAP format";
+        return 0;
+    }
+
+    // Check Ethernet link-layer type
+    if (header[20] != 1 || header[21] != 0 ||
+        header[22] != 0 || header[23] != 0)
+    {
+        cout << "Ethernet capture required";
+        return 0;
+    }
+
+    unsigned char packetHeader[16];
+    int count = 0;
+
+    while (file.read((char*)packetHeader, 16))
+    {
+        // Captured packet length
+        unsigned int length =
+            packetHeader[8] |
+            ((unsigned int)packetHeader[9] << 8) |
+            ((unsigned int)packetHeader[10] << 16) |
+            ((unsigned int)packetHeader[11] << 24);
+
+        if (length > 1000000) break;
+
+        vector<unsigned char> packet(length);
+
+        if (!file.read((char*)packet.data(), length))
+            break;
+
+        if (length < 14) continue;
+
+        unsigned char* p = packet.data();
+
+        cout << "\nPacket " << ++count << endl;
+
+        // 1. Ethernet Header
+        cout << "\nEthernet Header\n";
+
+        cout << "Source MAC: ";
+        printMAC(p + 6);
+
+        cout << "\nDestination MAC: ";
+        printMAC(p);
+
+        int type = read16(p + 12);
+
+        cout << "\nEtherType: 0x"
+             << hex << type << dec << endl;
+
+        // Check whether packet is IPv4
+        if (type != 0x0800 || length < 34)
+            continue;
+
+        // 2. IPv4 Header
+        unsigned char* ip = p + 14;
+
+        int ihl = (ip[0] & 15) * 4;
+        int protocol = ip[9];
+
+        if (ihl < 20 || length < 14 + ihl)
+            continue;
+
+        cout << "\nIP Header\n";
+
+        cout << "Source IP: ";
+        printIP(ip + 12);
+
+        cout << "\nDestination IP: ";
+        printIP(ip + 16);
+
+        cout << "\nTTL: " << (int)ip[8];
+        cout << "\nProtocol: " << protocol << endl;
+
+        // Skip non-initial IP fragments
+        if (read16(ip + 6) & 0x1fff)
+            continue;
+
+        unsigned char* transport = ip + ihl;
+
+        // 3. TCP Header
+        if (protocol == 6 &&
+            length >= 14 + ihl + 20)
+        {
+            cout << "\nTCP Header\n";
+
+            cout << "Source Port: "
+                 << read16(transport) << endl;
+
+            cout << "Destination Port: "
+                 << read16(transport + 2) << endl;
+
+            cout << "Sequence Number: "
+                 << read32(transport + 4) << endl;
+
+            cout << "ACK Number: "
+                 << read32(transport + 8) << endl;
+        }
+
+        // 4. UDP Header
+        else if (protocol == 17 &&
+                 length >= 14 + ihl + 8)
+        {
+            cout << "\nUDP Header\n";
+
+            cout << "Source Port: "
+                 << read16(transport) << endl;
+
+            cout << "Destination Port: "
+                 << read16(transport + 2) << endl;
+
+            cout << "Length: "
+                 << read16(transport + 4) << endl;
+
+            cout << "Checksum: "
+                 << read16(transport + 6) << endl;
+        }
+    }
+
+    file.close();
+    return 0;
+}
+```
+
+## **4. How to execute**
+
+Keep both files in the same folder.
+
+&#x20;**Experiment17**
+
+&#x20;analyzer.cpp
+
+&#x20;packets.pcap
+
+Open the VS Code terminal.
+
+```
+g++ analyzer.cpp -o analyzer.exe
+```
+
+```
+.\analyzer.exe
+```
+
+## **5. Sample output**
+
+```
+Packet 1
+
+Ethernet Header
+Source MAC: 00:1a:2b:3c:4d:5e
+Destination MAC: 00:11:22:33:44:55
+EtherType: 0x800
+
+IP Header
+Source IP: 192.168.1.2
+Destination IP: 192.168.1.3
+TTL: 128
+Protocol: 6
+
+TCP Header
+Source Port: 54321
+Destination Port: 8080
+Sequence Number: 100
+ACK Number: 200
+
+Packet 2
+
+Ethernet Header
+Source MAC: 00:1a:2b:3c:4d:5e
+Destination MAC: 00:11:22:33:44:55
+EtherType: 0x800
+
+IP Header
+Source IP: 192.168.1.2
+Destination IP: 192.168.1.3
+TTL: 128
+Protocol: 17
+
+UDP Header
+Source Port: 54322
+Destination Port: 8080
+Length: 13
+Checksum: 4567
+```
+
+Actual output depends on your captured packets.
+
+## **6. Code explanation**
+
+| Function / Statement | Purpose                             |
+| -------------------- | ----------------------------------- |
+| `ifstream`           | Opens the captured packet file.     |
+| `ios::binary`        | Reads raw binary data.              |
+| `read16()`           | Reads a 2-byte header field.        |
+| `read32()`           | Reads a 4-byte header field.        |
+| `printMAC()`         | Displays the MAC address.           |
+| `printIP()`          | Displays the IPv4 address.          |
+| `p + 14`             | Skips the Ethernet header.          |
+| `ihl`                | Calculates the IPv4 header length.  |
+| `ip[9]`              | Identifies the transport protocol.  |
+| `protocol == 6`      | Identifies TCP.                     |
+| `protocol == 17`     | Identifies UDP.                     |
+| `ip + ihl`           | Locates the transport layer header. |
+
+## **7. How packet parsing works**
+
+Ethernet
+
+14 B
+
+IPv4
+
+20+ B
+
+TCP
+
+20+ B
+
+Data
+
+Variable
+
+TCP packet encapsulation
+
+Ethernet
+
+14 B
+
+IPv4
+
+20+ B
+
+UDP
+
+8 B
+
+Data
+
+Variable
+
+UDP packet encapsulation
+
+The program reads the Ethernet header first, then moves to the IP header and finally identifies whether the transport header is TCP or UDP.
+
+## **8. Important protocol numbers**
+
+| Protocol             | Value    |
+| -------------------- | -------- |
+| IPv4 EtherType       | `0x0800` |
+| ARP EtherType        | `0x0806` |
+| IPv6 EtherType       | `0x86DD` |
+| ICMP protocol number | 1        |
+| TCP protocol number  | 6        |
+| UDP protocol number  | 17       |
+
+## **9. Important viva questions**
+
+| Question                    | Simple answer                                                          |
+| --------------------------- | ---------------------------------------------------------------------- |
+| What is packet analysis?    | Examining packet headers and data to understand network communication. |
+| What is packet sniffing?    | Capturing packets travelling through a network.                        |
+| What is packet parsing?     | Extracting individual fields from captured packets.                    |
+| What is PCAP?               | Packet Capture file format.                                            |
+| What is Wireshark?          | A network packet capture and analysis tool.                            |
+| What is encapsulation?      | Adding headers to data at different network layers.                    |
+| What is decapsulation?      | Removing headers at different network layers.                          |
+| What is EtherType?          | Identifies the protocol carried inside an Ethernet frame.              |
+| What is network byte order? | Big-endian byte ordering.                                              |
+| What is IHL?                | Internet Header Length.                                                |
+| What is TTL?                | Limits the number of hops a packet can travel.                         |
+| How do you identify TCP?    | IP protocol number 6.                                                  |
+| How do you identify UDP?    | IP protocol number 17.                                                 |
+| What is payload?            | Actual data carried by a protocol.                                     |
+| What is a checksum?         | A value used for error detection.                                      |
+| Ethernet header size?       | 14 bytes without VLAN tags.                                            |
+| IPv4 header size?           | Minimum 20 bytes.                                                      |
+| TCP header size?            | Minimum 20 bytes.                                                      |
+| UDP header size?            | 8 bytes.                                                               |
+
+## **10. Time and space complexity**
+
+- **Time complexity:** O(N + B), where N is the number of packets and B is the total number of captured bytes.
+- **Space complexity:** O(L), where L is the maximum captured packet length.
+
+## **11. How to perform on a single laptop**
+
+Since you have only one laptop, capture traffic on your active Ethernet interface by browsing websites, pinging your gateway and performing DNS lookups.
+
+```
+ipconfig
+nslookup google.com
+ping google.com
+```
+
+For TCP traffic, you can also execute:
+
+```
+curl --http1.1 https://example.com
+```
+
+Save the capture as `packets.pcap` and run the analyzer.
+
+**Limitations:** I have chosen a dependency-free C++ implementation to simplify your lab exam preparation. It supports standard little-endian PCAP files containing untagged Ethernet and IPv4 packets, not PCAPNG, IPv6, VLAN-tagged or loopback captures. I have not tested it against your actual capture file. If you only have Wi-Fi, it may work with Ethernet-style captures, but that does not demonstrate an actual wired network.
+**************************************************************************************************
+****************************************************************************************************
+18.	Write a program using TCP Berkeley socket primitives for wired /wireless network for  Multithreaded chat. Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool  in peer to peer mode. 
+
+server code :
+
+#include <iostream>
+#include <winsock2.h>
+#include <windows.h>
+#include <thread>
+#include <vector>
+#include <mutex>
+#include <string>
+
+#pragma comment(lib, "ws2_32.lib")
+
+using namespace std;
+
+vector<SOCKET> clients;
+mutex clientsMutex;
+
+// Send complete message
+bool sendAll(SOCKET s, const string& msg)
+{
+    int total = 0;
+
+    while (total < (int)msg.length())
+    {
+        int sent = send(s, msg.c_str() + total,
+                        (int)msg.length() - total, 0);
+
+        if (sent <= 0)
+            return false;
+
+        total += sent;
+    }
+
+    return true;
+}
+
+// Send message to all connected clients
+void broadcastMessage(const string& msg)
+{
+    lock_guard<mutex> lock(clientsMutex);
+
+    for (SOCKET client : clients)
+    {
+        sendAll(client, msg);
+    }
+}
+
+// Handle each client separately
+void handleClient(SOCKET clientSocket)
+{
+    char buffer[1024];
+    string pending;
+
+    while (true)
+    {
+        int bytesReceived = recv(
+            clientSocket, buffer, sizeof(buffer), 0
+        );
+
+        if (bytesReceived <= 0)
+            break;
+
+        pending.append(buffer, bytesReceived);
+
+        size_t pos;
+
+        while ((pos = pending.find('\n')) != string::npos)
+        {
+            string message = pending.substr(0, pos);
+            pending.erase(0, pos + 1);
+
+            if (message == "/exit")
+                goto disconnectClient;
+
+            cout << "Received: " << message << endl;
+
+            broadcastMessage(message + "\n");
+        }
+    }
+
+    disconnectClient:
+
+    {
+        lock_guard<mutex> lock(clientsMutex);
+
+        for (auto it = clients.begin(); it != clients.end(); ++it)
+        {
+            if (*it == clientSocket)
+            {
+                clients.erase(it);
+                break;
+            }
+        }
+    }
+
+    cout << "A client disconnected." << endl;
+
+    shutdown(clientSocket, SD_BOTH);
+    closesocket(clientSocket);
+}
+
+int main()
+{
+    WSADATA wsa;
+
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
+    {
+        cout << "WSAStartup failed." << endl;
+        return 1;
+    }
+
+    SOCKET serverSocket = socket(
+        AF_INET, SOCK_STREAM, 0
+    );
+
+    if (serverSocket == INVALID_SOCKET)
+    {
+        cout << "Socket creation failed." << endl;
+        WSACleanup();
+        return 1;
+    }
+
+    sockaddr_in serverAddress = {};
+
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(5000);
+    serverAddress.sin_addr.s_addr = INADDR_ANY;
+
+    if (bind(serverSocket,
+             (sockaddr*)&serverAddress,
+             sizeof(serverAddress)) == SOCKET_ERROR)
+    {
+        cout << "Bind failed." << endl;
+        closesocket(serverSocket);
+        WSACleanup();
+        return 1;
+    }
+
+    if (listen(serverSocket, SOMAXCONN) == SOCKET_ERROR)
+    {
+        cout << "Listen failed." << endl;
+        closesocket(serverSocket);
+        WSACleanup();
+        return 1;
+    }
+
+    cout << "Chat server started on port 5000." << endl;
+    cout << "Waiting for clients..." << endl;
+
+    while (true)
+    {
+        SOCKET clientSocket = accept(
+            serverSocket, NULL, NULL
+        );
+
+        if (clientSocket == INVALID_SOCKET)
+            continue;
+
+        {
+            lock_guard<mutex> lock(clientsMutex);
+            clients.push_back(clientSocket);
+        }
+
+        cout << "New client connected!" << endl;
+
+        thread clientThread(
+            handleClient, clientSocket
+        );
+
+        clientThread.detach();
+    }
+
+    closesocket(serverSocket);
+    WSACleanup();
+
+    return 0;
+}
+
+client code :
+
+#include <iostream>
+#include <winsock2.h>
+#include <windows.h>
+#include <thread>
+#include <string>
+
+#pragma comment(lib, "ws2_32.lib")
+
+using namespace std;
+
+SOCKET clientSocket;
+
+// Receive messages continuously
+void receiveMessages()
+{
+    char buffer[1024];
+    string pending;
+
+    while (true)
+    {
+        int bytesReceived = recv(
+            clientSocket, buffer, sizeof(buffer), 0
+        );
+
+        if (bytesReceived <= 0)
+            break;
+
+        pending.append(buffer, bytesReceived);
+
+        size_t pos;
+
+        while ((pos = pending.find('\n')) != string::npos)
+        {
+            string message = pending.substr(0, pos);
+            pending.erase(0, pos + 1);
+
+            cout << "\n" << message << endl;
+            cout << "You: ";
+            cout.flush();
+        }
+    }
+
+    cout << "\nDisconnected from server." << endl;
+}
+
+int main()
+{
+    WSADATA wsa;
+
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
+    {
+        cout << "WSAStartup failed." << endl;
+        return 1;
+    }
+
+    clientSocket = socket(
+        AF_INET, SOCK_STREAM, 0
+    );
+
+    if (clientSocket == INVALID_SOCKET)
+    {
+        cout << "Socket creation failed." << endl;
+        WSACleanup();
+        return 1;
+    }
+
+    sockaddr_in serverAddress = {};
+
+    serverAddress.sin_family = AF_INET;
+    serverAddress.sin_port = htons(5000);
+
+    serverAddress.sin_addr.s_addr =
+        inet_addr("127.0.0.1");
+
+    if (connect(clientSocket,
+                (sockaddr*)&serverAddress,
+                sizeof(serverAddress)) == SOCKET_ERROR)
+    {
+        cout << "Connection failed. Start the server first." << endl;
+        closesocket(clientSocket);
+        WSACleanup();
+        return 1;
+    }
+
+    cout << "Connected to chat server!" << endl;
+    cout << "Type /exit to leave the chat." << endl;
+
+    thread receiver(receiveMessages);
+
+    string message;
+
+    while (true)
+    {
+        cout << "You: ";
+        getline(cin, message);
+
+        if (message == "/exit")
+        {
+            string exitMessage = "/exit\n";
+            send(clientSocket, exitMessage.c_str(),
+                 (int)exitMessage.length(), 0);
+            break;
+        }
+
+        message += "\n";
+
+        int sent = send(
+            clientSocket, message.c_str(),
+            (int)message.length(), 0
+        );
+
+        if (sent == SOCKET_ERROR)
+            break;
+    }
+
+    shutdown(clientSocket, SD_SEND);
+
+    receiver.join();
+
+    closesocket(clientSocket);
+    WSACleanup();
+
+    return 0;
+}
+
+
+command to run :
+g++ client.cpp -o client.exe -lws2_32 -std=c++11 -pthread
+.\client.exe
+*******************************************************************************
+******************************************************************************
+19.	Write a program using UDP Berkeley socket primitives for wired /wireless network for  Multithreaded chat. Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool  in peer to peer mode.
+
+server code :
+
+#include <iostream>
+#include <winsock2.h>
+#include <thread>
+#include <vector>
+#include <mutex>
+
+using namespace std;
+
+SOCKET s;
+vector<sockaddr_in> clients;
+mutex m;
+
+void receiveMessages()
+{
+    char msg[1024];
+
+    while (true)
+    {
+        sockaddr_in sender;
+        int len = sizeof(sender);
+
+        int n = recvfrom(s, msg, 1024, 0,
+                    (sockaddr*)&sender, &len);
+
+        if (n <= 0)
+            continue;
+
+        msg[n] = '\0';
+
+        cout << msg << endl;
+
+        lock_guard<mutex> lock(m);
+
+        for (auto c : clients)
+        {
+            if (c.sin_port != sender.sin_port ||
+                c.sin_addr.s_addr != sender.sin_addr.s_addr)
+            {
+                sendto(s, msg, n, 0,
+                       (sockaddr*)&c, sizeof(c));
+            }
+        }
+    }
+}
+
+int main()
+{
+    WSADATA w;
+    WSAStartup(MAKEWORD(2,2), &w);
+
+    s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    sockaddr_in server = {};
+    server.sin_family = AF_INET;
+    server.sin_port = htons(5000);
+    server.sin_addr.s_addr = INADDR_ANY;
+
+    bind(s, (sockaddr*)&server, sizeof(server));
+
+    cout << "UDP Chat Server Started\n";
+
+    thread t(receiveMessages);
+    t.detach();
+
+    char msg[100];
+    sockaddr_in sender;
+    int len = sizeof(sender);
+
+    while (true)
+    {
+        int n = recvfrom(s, msg, 100, 0,
+                         (sockaddr*)&sender, &len);
+
+        if (n > 0)
+        {
+            lock_guard<mutex> lock(m);
+
+            bool found = false;
+
+            for (auto c : clients)
+            {
+                if (c.sin_port == sender.sin_port &&
+                    c.sin_addr.s_addr == sender.sin_addr.s_addr)
+                    found = true;
+            }
+
+            if (!found)
+                clients.push_back(sender);
+        }
+    }
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+
+client code :
+
+#include <iostream>
+#include <winsock2.h>
+#include <thread>
+#include <string>
+
+using namespace std;
+
+SOCKET s;
+sockaddr_in server;
+
+void receiveMessages()
+{
+    char msg[1024];
+
+    while (true)
+    {
+        int len = sizeof(server);
+
+        int n = recvfrom(s, msg, 1024, 0,
+                         (sockaddr*)&server, &len);
+
+        if (n > 0)
+        {
+            msg[n] = '\0';
+            cout << "\nReceived: " << msg << endl;
+            cout << "You: ";
+        }
+    }
+}
+
+int main()
+{
+    WSADATA w;
+    WSAStartup(MAKEWORD(2,2), &w);
+
+    s = socket(AF_INET, SOCK_DGRAM, 0);
+
+    server.sin_family = AF_INET;
+    server.sin_port = htons(5000);
+    server.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    string name, msg;
+
+    cout << "Enter your name: ";
+    getline(cin, name);
+
+    string join = name + " joined the chat";
+
+    sendto(s, join.c_str(), join.length(), 0,
+           (sockaddr*)&server, sizeof(server));
+
+    thread t(receiveMessages);
+    t.detach();
+
+    while (true)
+    {
+        cout << "You: ";
+        getline(cin, msg);
+
+        if (msg == "exit")
+            break;
+
+        msg = name + ": " + msg;
+
+        sendto(s, msg.c_str(), msg.length(), 0,
+               (sockaddr*)&server, sizeof(server));
+    }
+
+    closesocket(s);
+    WSACleanup();
+
+    return 0;
+}
+
+
+command :
+g++ client.cpp -o client.exe -lws2_32 -pthread
+.\client.cpp
